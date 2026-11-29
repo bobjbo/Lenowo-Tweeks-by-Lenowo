@@ -12,6 +12,7 @@ using LenowoTweeks.Core;
 
 namespace LenowoTweeks.Inspectors.Patches;
 
+[HarmonyPatchCategory("AsyncPatches")]
 [HarmonyPatch]
 public class MemberActionsPatches
 {

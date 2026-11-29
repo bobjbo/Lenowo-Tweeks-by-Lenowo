@@ -12,6 +12,7 @@ using SkyFrost.Base;
 
 namespace LenowoTweeks.General.Patches;
 
+[HarmonyPatchCategory("AsyncPatches")]
 [HarmonyPatch(typeof(LegacyWorldListManager))]
 public class World_Search_Global_Tags
 {

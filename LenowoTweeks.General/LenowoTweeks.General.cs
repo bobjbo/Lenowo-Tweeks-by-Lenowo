@@ -156,7 +156,13 @@ public class LenowoTweeks_General : LenowoTweak
 
 		instance = this;
 
-		harmony.PatchAll(ModAssembly);
+		harmony.PatchAllUncategorized(ModAssembly);
+
+		try
+		{
+			harmony.PatchCategory("AsyncPatches");
+		}
+		catch { }
 	}
 
 #if !RELEASE
