@@ -171,12 +171,17 @@ public class ProtofluxToolContextMenu_Patch
 	{
 		if (argument is Slot slot)
 		{
+			bool isVeryGreedyGoober = LenowoTweeks_ProtoFlux.VeryGreedyGooberUnpack.Value;
 			bool isGreedyGoober = LenowoTweeks_ProtoFlux.GreedyGooberUnpack.Value;
 			bool isNormalGoober = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
-			bool isGoober = isNormalGoober || isGreedyGoober;
-			string tag = slot.Tag;
-			bool isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
-			if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || slot.FindChild(c => c.Tag == "GPFolder", 0) != null;
+			bool isGoober = isVeryGreedyGoober || isNormalGoober || isGreedyGoober;
+			bool isGooberUnpack = isVeryGreedyGoober;
+			if (!isVeryGreedyGoober)
+			{
+				string tag = slot.Tag;
+				isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
+				if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || slot.FindChild(c => c.Tag == "GPFolder", 0) != null;
+			}
 			string unpackInPrintMsg = $"GP Unpack <size=50%>{slot.Name}</size>";
 			var newLabel = isGooberUnpack ? unpackInPrintMsg : label;
 			var newColor = isGooberUnpack ? colorX.Purple : color;

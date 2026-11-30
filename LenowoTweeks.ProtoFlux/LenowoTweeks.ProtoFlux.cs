@@ -53,6 +53,7 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 
 	public static ModConfigKey<bool> AllowGooberUnpack = new("Allow GooberPrint Unpack", "If the held slot is a GooberPrint packed slot, allow the spawning of a new print and auto unpack rather than normal unpacking", false);
 	public static ModConfigKey<bool> GreedyGooberUnpack = new("GooberPrint Unpack - Greedy Mode", "If the held slot is a GooberPrint packed slot, A GPFolder tagged slot, or has a child tagged GPFolder, allow spawning a gooberprint on that slot.", false);
+	public static ModConfigKey<bool> VeryGreedyGooberUnpack = new("GooberPrint Unpack - Very Greedy Mode", "All slots will unpack in gooberprint. May cause problems with non-flux slots.", false);
 
 	public static ModConfigKey<bool> InspectNodeShortcut = new("Allow Opening Inspector On Nodes", "If enabled, adds a new context menu item, which will open an inspector on the hovered ProtoFluxNode", false, "Node Quick Inspect");
 	public static ModConfigKey<bool> InspectNodeSource = new("Allow Opening Inspector On Source", "If enabled, adds a new context menu item, which will open an inspector on the slot/component of the field from the source/drive node", false);
@@ -95,7 +96,7 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 			{
 				{ "Base", [ disableRelayBackground, expandedProtofluxStringInputs, nohelp, disablePhysicalInteraction, initializeProtofluxGlobals, useProperDelegateNames ] },
 				{ "Node Renaming", [ protofluxEditableNames, allProtofluxEditableNames ] },
-				{ "Context Menu", [ AllowGooberUnpack, GreedyGooberUnpack, InspectNodeShortcut, InspectNodeSource ] },
+				{ "Context Menu", [ AllowGooberUnpack, GreedyGooberUnpack, VeryGreedyGooberUnpack, InspectNodeShortcut, InspectNodeSource ] },
 				{ "Custom Connections", [ useCustomProtofluxConnections, AllowFluxVisualsOverride, wireImageWrapMode, wireTextureFilterMode, wireConnectorFlipUV, wireTextureColor, connectorTextureColor, wireRenderQueue ] },
 				{ "Custom Connections - Image URLs", [ customProtofluxWireUIX, customProtofluxConnectorUIX, customProtofluxEmptyConnectorUIX ] },
 				{ "Collapsing", [ collapsibleProtoflux, collapseThreshold, collapseAwakeDelay ]}

@@ -16,17 +16,21 @@ public class ProtoFlux_GooberPrint
 	[HarmonyPatch(typeof(ProtoFluxTool), "OnUnpack")]
 	public static bool CheckUnpackInPrint(Slot root)
 	{
+		bool isVeryGreedyGoober = LenowoTweeks_ProtoFlux.VeryGreedyGooberUnpack.Value;
 		bool isGreedyGoober = LenowoTweeks_ProtoFlux.GreedyGooberUnpack.Value;
 		bool isNormalGoober = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
-		bool isGoober = isNormalGoober || isGreedyGoober;
+		bool isGoober = isVeryGreedyGoober || isNormalGoober || isGreedyGoober;
 
 		if (!isGoober) return true;
 
-		string tag = root.Tag;
-		bool isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
-		if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || root.FindChild(c => c.Tag == "GPFolder", 0) != null;
+		if (!isVeryGreedyGoober)
+		{
+			string tag = root.Tag;
+			bool isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
+			if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || root.FindChild(c => c.Tag == "GPFolder", 0) != null;
 
-		if (!isGooberUnpack) return true;
+			if (!isGooberUnpack) return true;
+		}
 
 		// goober
 
