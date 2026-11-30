@@ -18,16 +18,18 @@ public class NodeBrowserPatches
 	public static bool ShouldBeAParty(IWorldElement instance)
 	{
 		Slot s = instance.FindNearestParent<Slot>();
-		if (IsPartyDenied(s)) return false;
 		if (IsAlreadyAParty(s)) return true;
-		if (!LenowoTweeks_General.partyMode.Value) return false;
-		if (LenowoTweeks_General.shareTheParty.Value) return true;
-		if (instance.GetAllocatingUser()?.IsLocalUser ?? false) return true;
+		if (instance.GetAllocatingUser()?.IsLocalUser ?? false)
+		{
+			if (LenowoTweeks_General.partyMode.Value) return true;
+			return false;
+		}
+		if (LenowoTweeks_General.shareTheParty.Value && CanBeAParty(s)) return true;
 		return false;
 	}
 
-	public static bool IsPartyDenied(Slot slot) =>
-		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == "ThisIsNotAParty") != null;
+	public static bool CanBeAParty(Slot slot) =>
+		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == "ThisCouldBeAParty") != null;
 
 	public static bool IsAlreadyAParty(Slot slot) =>
 		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == "ThisIsAParty") != null;
@@ -128,6 +130,23 @@ public class NodeBrowserPatches
 		ModifyButton(button, false);
 	}
 
+	[HarmonyPrefix]
+	[HarmonyPatch(typeof(ComponentSelector), "BuildUI")]
+	public static void BeforeBuildUI(ComponentSelector __instance)
+	{
+		var slot = __instance.Slot;
+		if (LenowoTweeks_General.canBeAParty.Value)
+		{
+			if (__instance.GetAllocatingUser()?.IsLocalUser ?? false)
+			{
+				if (slot.GetComponent<Comment>(c => c.Text.Value == "ThisCouldBeAParty") == null)
+				{
+					slot.AttachComponent<Comment>().Text.Value = "ThisCouldBeAParty";
+				}
+			}
+		}
+	}
+
 	[HarmonyPostfix]
 	[HarmonyPatch(typeof(ComponentSelector), "BuildUI")]
 	public static void AfterBuildGenericTypes(ComponentSelector __instance)
@@ -135,17 +154,6 @@ public class NodeBrowserPatches
 		var slot = __instance.Slot;
 		// in case of setting for customizable randomized messages, this is out here for that
 		var headertext = slot.FindChild("Image").FindChild("Header").FindChildInHierarchy("Text").GetComponent<Text>();
-
-		if (LenowoTweeks_General.noParty.Value)
-		{
-			if (__instance.GetAllocatingUser()?.IsLocalUser ?? false)
-			{
-				if (slot.GetComponent<Comment>(c => c.Text.Value == "ThisIsNotAParty") == null)
-				{
-					slot.AttachComponent<Comment>().Text.Value = "ThisIsNotAParty";
-				}
-			}
-		}
 
 		if (ShouldBeAParty(__instance))
 		{
@@ -378,7 +386,7 @@ public class NodeBrowserPatches
 			content.Value = content.Value.Replace("  ", " ").Replace("  ", " ").Replace("  ", " ");
 		}
 
-		if (ShouldBeAParty(button.Slot))
+		if (ShouldBeAParty(button.Slot.Parent.Parent))
 		{
 			label.Color.Value = RandomX.Hue;
 			button.Slot.GetComponent<Image>().Tint.Value = RandomX.Hue.MulValue(0.2f);
