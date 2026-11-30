@@ -61,6 +61,7 @@ public class LenowoTweeks_General : LenowoTweak
 	public static ModConfigKey<bool> showCategoryCounts = new("Show Category Counts", "Shows the amount of items in a category", false);
 
 	public static ModConfigKey<bool> attacherMessages = new("Node Attacher Messages", "Makes Node Attachers have little messages", false);
+	public static ModConfigKey<bool> fish = new("Fish!", "Fish!", false);
 	public static ModConfigKey<bool> changeBGColor = new("Override Node Attacher Background Color", "Makes Node Attachers have a custom backround color from your secondary UI Color", false);
 
 	public static ModConfigKey<bool> addSpacesInNames = new("Add Spaces In Names", "Adds spaces in the component names, like 'Cast_colorX_To_float4' with 'Cast color X To float4'", false);
@@ -108,7 +109,7 @@ public class LenowoTweeks_General : LenowoTweak
 				{ "Component Selector",
 				[
 					partyMode, shareTheParty, canBeAParty,
-					showCategoryCounts, changeBGColor, attacherMessages, addSpacesInNames, addDefaultTypes,
+					showCategoryCounts, changeBGColor, attacherMessages, fish, addSpacesInNames, addDefaultTypes,
 					categoryColor, groupingColor, genericFolderColor, normalColor, backgroundColorOverride,
 					defaultPreset, midPreset, darkPreset, brightPreset, rgbPreset, rosaPreset
 				] },

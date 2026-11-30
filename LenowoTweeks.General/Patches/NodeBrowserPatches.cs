@@ -243,8 +243,8 @@ public class NodeBrowserPatches
 
 			var partyMsg = ShouldBeAParty(instance) ? partyMessages : [];
 			var userCountBasedMsgs = world.ActiveUserCount == 1 ? aloneMessages : otherUserMessages;
-
-			var msgs = messages.Concat(userCountBasedMsgs).Concat(partyMsg).ToList();
+			List<string> fishMsg = LenowoTweeks_General.fish.Value ? [partyMessages[0]] : [];
+			var msgs = messages.Concat(userCountBasedMsgs).Concat(partyMsg).Concat(fishMsg).ToList();
 
 			var msg = RandomX.Range(msgs.Count);
 
