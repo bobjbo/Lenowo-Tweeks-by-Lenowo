@@ -123,7 +123,13 @@ public class NodeBrowserPatches
 		button.Label.ParseRichText.Value = ShouldBeAParty(instance);
 		if (LenowoTweeks_General.showCategoryCounts.Value)
 		{	
-			button.Label.Content.Value = catagory.Name + " (" + catagory.ElementCount + (ShouldBeAParty(instance) ? ") <color=hero.purple>:3" : ") >");
+			button.Label.Content.Value = catagory.Name + " (" + catagory.ElementCount + ") >";
+		}
+
+		if (ShouldBeAParty(instance))
+		{
+			button.Label.ParseRichText.Value = true;
+			button.LabelText = button.LabelText.Replace(" >", " <color=hero.purple>:3");
 		}
 
 
