@@ -6,6 +6,7 @@ using Elements.Core;
 using FrooxEngine;
 using FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes;
 using FrooxEngine.ProtoFlux;
+using FrooxEngine.UIX;
 
 using HarmonyLib;
 
@@ -39,16 +40,19 @@ public class ProtofluxToolContextMenu_Patch
 			if (LenowoTweeks_ProtoFlux.InspectNodeSource.Value)
 			{
 				IWorldElement? possibleTarget = null;
+				ISyncRef? possibleRef = null;
 				Type nodeType = targetNode.GetType();
 				Type baseType = nodeType.IsGenericType ? nodeType.GetGenericTypeDefinition() : nodeType;
 				if (baseType == typeof(ValueSource<>) || baseType == typeof(ObjectValueSource<>) || baseType == typeof(ReferenceSource<>) || baseType == typeof(ElementSource<>))
 				{
-					possibleTarget = Traverse.Create(targetNode).Property<ISyncRef>("RootSourceReference").Value.Target;
+					possibleRef = Traverse.Create(targetNode).Property<ISyncRef>("RootSourceReference").Value;
+					possibleTarget = possibleRef.Target;
 				}
 				else if (baseType == typeof(ValueFieldDrive<>) || baseType == typeof(ObjectFieldDrive<>))
 				{
 					MethodInfo getRootProxy = nodeType.GetMethod("GetRootProxy");
 					dynamic proxy = getRootProxy.Invoke(targetNode, new object[] { false });
+					possibleRef = proxy?.Drive;
 					possibleTarget = proxy?.Drive.Target;
 
 				}
@@ -58,6 +62,7 @@ public class ProtofluxToolContextMenu_Patch
 					Type nodeInnerType = nodeType.GetGenericArguments()[0];
 					MethodInfo getRefProxy = _getRefProxy?.MakeGenericMethod(nodeInnerType);
 					dynamic proxy = getRefProxy.Invoke(null, new object[] { targetNode });
+					possibleRef = proxy?.Drive;
 					possibleTarget = proxy?.Drive.Target;
 				}
 
@@ -69,6 +74,11 @@ public class ProtofluxToolContextMenu_Patch
 						possibleTarget.OpenInspectorForTarget(openWorkerOnly: true);
 						menu.Close();
 					};
+					newItem.Slot.AttachComponent<ReferenceProxySource>().Reference.Target = possibleTarget;
+					if (possibleRef != null)
+					{
+						typeof(ProtofluxToolContextMenu_Patch).GetMethod(nameof(MakeRefReceiver)).MakeGenericMethod(possibleRef.TargetType).Invoke(null, [newItem, possibleRef]);
+					}
 				}
 			}
 
@@ -195,6 +205,12 @@ public class ProtofluxToolContextMenu_Patch
 		if (!LenowoTweeks_ProtoFlux.nohelp.Value) return Hyperlink.AttachForWikiPage(slot, type);
 		slot.Destroy();
 		return null;
+	}
+
+	public static void MakeRefReceiver<T>(ContextMenuItem item, ISyncRef field) where T : class, IWorldElement
+	{
+		var comp = item.Slot.AttachComponent<ReferenceReceiver<T>>();
+		comp.Reference.Target = (SyncRef<T>)field;
 	}
 
 	public static FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive<T>.Proxy GetRefProxy<T>(ProtoFluxNode node) where T : class, IWorldElement
