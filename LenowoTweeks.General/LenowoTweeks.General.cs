@@ -68,6 +68,14 @@ public class LenowoTweeks_General : LenowoTweak
 
 	public static ModConfigKey<bool> addDefaultTypes = new("Add Default Types", "When picking a generic type with this enabled, some types will be added by default at the top. These will be customizable later!", false);
 
+	public static ModConfigurationKey<List<Type>> defaultTypes = new("Default Types", "Default Types When Used With Add Default Types", () => []);
+	/*
+		typeof(Slot), typeof(User),
+		typeof(IAssetProvider<Material>), typeof(IAssetProvider<ITexture2D>), typeof(IAssetProvider<AudioClip>), typeof(StaticAudioClip), typeof(IWorldAudioDataSource),
+		typeof(string), typeof(IWorldElement), typeof(RefID),
+		typeof(IField<float3>), typeof(IField<float>), typeof(IField<floatQ>),
+		typeof(float3), typeof(floatQ)
+	*/
 
 
 	public static ModConfigKey<colorX> categoryColor = new("Catagory Color", "The color of catagories in the node browser", RadiantUI_Constants.Sub.YELLOW);
@@ -142,6 +150,7 @@ public class LenowoTweeks_General : LenowoTweak
 				}
 			}
 		}
+		builder.Key(defaultTypes);
 	}
 
 	public override void Init()

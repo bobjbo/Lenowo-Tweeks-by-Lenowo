@@ -94,6 +94,59 @@ public class NodeBrowserPatches
 		return codes.AsEnumerable();
 	}
 
+	[HarmonyPostfix]
+	[HarmonyPatch(typeof(ComponentSelector), "GetCustomGenericType")]
+	public static void AfterGetGenericTypes(ComponentSelector __instance, SyncRefList<TextField> ____customGenericArguments, SyncType ____genericType)
+	{
+		if (!LenowoTweeks_General.addDefaultTypes.Value) return;
+		if (____genericType.Value == null || !____genericType.Value.IsGenericType) return;
+		try
+		{
+			var editors = ____customGenericArguments;
+
+
+			// same type parsing logic as ComponentSelector
+			List<Type?> types = [];
+			for (int i = 0; i < editors.Count; i++)
+			{
+				string text = editors[i]?.TargetString;
+				if (string.IsNullOrWhiteSpace(text))
+				{
+					types.Add(null);
+					continue;
+				}
+
+				Type? type = __instance.World.Types.ParseNiceType(text, allowAmbigious: true);
+				types.Add(type);
+			}
+
+			var defTypes = LenowoTweeks_General.defaultTypes;
+
+			for (int i = 0; i < editors.Count; i++)
+			{
+				TextField? texteditor = editors[i];
+				var panel = texteditor.Slot.Parent.Parent;
+				if (panel.ChildrenCount <= 3) continue;
+				var fav = panel[3];
+				var curTypeField = fav.GetComponentOrAttach<TypeField>().Type;
+				if (curTypeField.Value != types[i])
+				{
+					var cType = types[i];
+					curTypeField.Value = cType;
+					var bad = fav[0].GetComponent<BooleanAssetDriver<ITexture2D>>();
+					bad.State.Value = defTypes.Value.Contains(cType);
+				}
+			}
+		}
+		catch { }
+	}
+
+	public static colorX GetContrastingColor(colorX input)
+	{
+		var HSV = new ColorHSV(input);
+		return HSV.V > .5f ? new colorX(0, 0, 0, 1) : new colorX(1, 1, 1, 1);
+	}
+
 	public static void Otherbutton(Button button, ComponentSelector instance, UIBuilder ui, string catagory)
 	{
 		if (ShouldBeAParty(instance))
@@ -221,16 +274,9 @@ public class NodeBrowserPatches
 		}
 	}
 
-	public static List<Type> FavTypes = [
-		typeof(Slot), typeof(User),
-		typeof(IAssetProvider<Material>), typeof(IAssetProvider<ITexture2D>), typeof(IAssetProvider<AudioClip>), typeof(StaticAudioClip), typeof(IWorldAudioDataSource),
-		typeof(string), typeof(IWorldElement), typeof(RefID),
-		typeof(IField<float3>), typeof(IField<float>), typeof(IField<floatQ>),
-		typeof(float3), typeof(floatQ)
-	];
-
 	public static void AddDefaults(ComponentSelector instance, UIBuilder ui, Type baseType)
 	{
+
 		// this should always run no matter what
 		AddItemPatches.CurrentTypes.Clear();
 
@@ -319,15 +365,66 @@ public class NodeBrowserPatches
 
 		if (LenowoTweeks_General.addDefaultTypes.Value)
 		{
-			var favButton = ui.Button("*");
-			var favSlot = favButton.Slot;
-			Slot pickerSlot = favSlot.Parent.Children.LastOrDefault(s=>s.Name == "Panel");
-			
-			pickerSlot.Children[pickerSlot.ChildrenCount - 1].GetComponent<RectTransform>().AnchorMax.Value = new(0.94f, 1f);
-			favSlot.Parent = pickerSlot;
-			favSlot.GetComponent<RectTransform>().AnchorMin.Value = new(0.945f, 0f);
+			{
+				
+				var genericArgumentEditors = Traverse.Create(instance).Field<SyncRefList<TextField>>("_customGenericArguments").Value;
 
-			foreach (var type in FavTypes)
+				foreach (var texteditor in genericArgumentEditors)
+				{
+					var panel = texteditor.Slot.Parent.Parent;
+
+					panel.Children[panel.ChildrenCount - 1].GetComponent<RectTransform>().AnchorMax.Value = new(0.94f, 1f);
+
+					ui.NestInto(panel);
+					var fav = ui.Button(new Uri("resdb:///44e8c56596b266e0099b0f6f9f014dc8929b0ea4eef16fcaa2faba8a079a4e71.png"));
+					fav.Slot.Name = "FAVIOURBNOTYBESAOG H";
+					var iconSlot = fav.Icon.Slot;
+					var tex1 = iconSlot.GetComponent<StaticTexture2D>();
+					var tex2 = iconSlot.AttachComponent<StaticTexture2D>();
+					tex2.URL.Value = new("resdb:///76b194bd2a8bd4c57ea5fbf1b35bf179a23945f13ed723162d2268a43c63a605.png");
+					var bad = iconSlot.AttachComponent<BooleanAssetDriver<ITexture2D>>();
+					bad.FalseTarget.Target = tex1;
+					bad.TrueTarget.Target = tex2;
+					bad.Target.Target = iconSlot.GetComponent<SpriteProvider>().Texture;
+					var favl = fav.Slot.GetComponentOrAttach<LayoutElement>();
+					favl.MinWidth.Value = 32;
+
+					fav.ColorDrivers.RemoveAt(1);
+					var bvd = iconSlot.AttachComponent<BooleanValueDriver<colorX>>();
+					bvd.TargetField.Target = fav.Icon.Tint;
+					bvd.TrueValue.Value = LenowoTweeks_Core.primaryUIColor.Value;
+					bvd.FalseValue.Value = LenowoTweeks_Core.secondaryUIColor.Value;
+					var vc = iconSlot.AttachComponent<ValueCopy<bool>>();
+					vc.Source.Target = bad.State;
+					vc.Target.Target = bvd.State;
+
+					var favSlot = fav.Slot;
+					favSlot.GetComponent<RectTransform>().AnchorMin.Value = new(0.945f, 0f);
+
+					fav.LocalPressed += (_, _) =>
+					{
+						Type? curType = favSlot.GetComponent<TypeField>()?.Type.Value ?? null;
+						if (curType == null) return;
+						var curArr = LenowoTweeks_General.defaultTypes.Value;
+						if (curArr.Contains(curType))
+						{
+							curArr.Remove(curType);
+							bad.State.Value = false;
+						}
+						else
+						{
+							curArr.Add(curType);
+							bad.State.Value = true;
+						}
+						LenowoTweeks_General.defaultTypes.Value = curArr;
+					};
+
+					ui.NestOut();
+				}
+			}
+			
+
+			foreach (var type in LenowoTweeks_General.defaultTypes.Value)
 			{
 				try
 				{
@@ -400,23 +497,27 @@ public class NodeBrowserPatches
 
 		else
 		{
-			
-			if (tint.Value == RadiantUI_Constants.Sub.PURPLE)
+			colorX newTint = tint.Value;
+			if (newTint == RadiantUI_Constants.Sub.PURPLE)
 			{
-				tint.Value = LenowoTweeks_General.groupingColor.Value;
+				newTint = LenowoTweeks_General.groupingColor.Value;
 			}
-			else if (tint.Value == RadiantUI_Constants.Sub.CYAN)
+			else if (newTint == RadiantUI_Constants.Sub.CYAN)
 			{
-				tint.Value = LenowoTweeks_General.normalColor.Value;
+				newTint = LenowoTweeks_General.normalColor.Value;
 			}
-			else if (tint.Value == RadiantUI_Constants.Sub.GREEN)
+			else if (newTint == RadiantUI_Constants.Sub.GREEN)
 			{
-				tint.Value = LenowoTweeks_General.genericFolderColor.Value;
+				newTint = LenowoTweeks_General.genericFolderColor.Value;
 			}
-			else if (tint.Value == RadiantUI_Constants.Sub.YELLOW)
+			else if (newTint == RadiantUI_Constants.Sub.YELLOW)
 			{
-				tint.Value = LenowoTweeks_General.categoryColor.Value;
+				newTint = LenowoTweeks_General.categoryColor.Value;
 			}
+			tint.Value = newTint;
+			var contrasting = GetContrastingColor(newTint);
+			button.ColorDrivers.RemoveAt(1);
+			label.Color.Value = contrasting;
 		}
 
 	}
@@ -499,16 +600,26 @@ public class NodeBrowserPatches
 						ui.NestInto(bhrt);
 						var fav = ui.Button(new Uri("resdb:///44e8c56596b266e0099b0f6f9f014dc8929b0ea4eef16fcaa2faba8a079a4e71.png"));
 						fav.Slot.Name = "FAVIOURBNOTYBESAOG H";
-						var tex1 = fav.Icon.Slot.GetComponent<StaticTexture2D>();
-						var tex2 = fav.Icon.Slot.AttachComponent<StaticTexture2D>();
+						var iconSlot = fav.Icon.Slot;
+						var tex1 = iconSlot.GetComponent<StaticTexture2D>();
+						var tex2 = iconSlot.AttachComponent<StaticTexture2D>();
 						tex2.URL.Value = new("resdb:///76b194bd2a8bd4c57ea5fbf1b35bf179a23945f13ed723162d2268a43c63a605.png");
-						var bad = fav.Icon.Slot.AttachComponent<BooleanAssetDriver<ITexture2D>>();
+						var bad = iconSlot.AttachComponent<BooleanAssetDriver<ITexture2D>>();
 						bad.FalseTarget.Target = tex1;
 						bad.TrueTarget.Target = tex2;
-						bad.Target.Target = fav.Icon.Slot.GetComponent<SpriteProvider>().Texture;
+						bad.Target.Target = iconSlot.GetComponent<SpriteProvider>().Texture;
 						var favl = fav.Slot.GetComponentOrAttach<LayoutElement>();
 						favl.MinWidth.Value = 32;
 						ui.NestOut();
+
+						fav.ColorDrivers.RemoveAt(1);
+						var bvd = iconSlot.AttachComponent<BooleanValueDriver<colorX>>();
+						bvd.TargetField.Target = fav.Icon.Tint;
+						bvd.TrueValue.Value = LenowoTweeks_Core.primaryUIColor.Value;
+						bvd.FalseValue.Value = LenowoTweeks_Core.secondaryUIColor.Value;
+						var vc = iconSlot.AttachComponent<ValueCopy<bool>>();
+						vc.Source.Target = bad.State;
+						vc.Target.Target = bvd.State;
 
 						Slot buttonHolderHolder = buttonHolder.Parent.FindChildOrAdd("TypeHolder");
 						buttonHolderHolder.GetComponentOrAttach<RectTransform>();
@@ -519,7 +630,7 @@ public class NodeBrowserPatches
 						
 						buttonHolder.OrderOffset = buttonHolderHolder.ChildrenCount - 1;
 
-						if (FavTypes.Contains(genericArg))
+						if (LenowoTweeks_General.defaultTypes.Value.Contains(genericArg))
 						{
 							bad.State.Value = true;
 							buttonHolder.OrderOffset = -1000000;
@@ -528,18 +639,20 @@ public class NodeBrowserPatches
 
 						fav.LocalPressed += (_, _) =>
 						{
-							if (FavTypes.Contains(genericArg))
+							var curArr = LenowoTweeks_General.defaultTypes.Value;
+							if (curArr.Contains(genericArg))
 							{
-								FavTypes.Remove(genericArg);
+								curArr.Remove(genericArg);
 								bad.State.Value = false;
 								buttonHolder.OrderOffset += 1000000;
 							}
 							else
 							{
-								FavTypes.Add(genericArg);
+								curArr.Add(genericArg);
 								bad.State.Value = true;
 								buttonHolder.OrderOffset -= 1000000;
 							}
+							LenowoTweeks_General.defaultTypes.Value = curArr;
 						};
 					}
 				}
