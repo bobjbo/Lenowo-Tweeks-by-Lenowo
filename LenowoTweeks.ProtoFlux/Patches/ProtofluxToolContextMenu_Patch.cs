@@ -66,12 +66,13 @@ public class ProtofluxToolContextMenu_Patch
 					possibleTarget = proxy?.Drive.Target;
 				}
 
-				if (possibleTarget != null)
+				if (possibleTarget != null || possibleRef != null)
 				{
 					var newItem = menu.AddItem("Open Source", new Uri("resdb:///bce306daeb7aec97fee14ea9d6f3320c86fd9a102554167c520e5feb048aba94.png"), new colorX?(colorX.Orange));
 					newItem.Button.LocalPressed += (_, _) =>
 					{
-						possibleTarget.OpenInspectorForTarget(openWorkerOnly: true);
+						possibleRef.OpenInspectorForTarget(openWorkerOnly: true);
+						//possibleTarget.OpenInspectorForTarget(openWorkerOnly: true);
 						menu.Close();
 					};
 					newItem.Slot.AttachComponent<ReferenceProxySource>().Reference.Target = possibleTarget;
@@ -211,6 +212,12 @@ public class ProtofluxToolContextMenu_Patch
 	{
 		var comp = item.Slot.AttachComponent<ReferenceReceiver<T>>();
 		comp.Reference.Target = (SyncRef<T>)field;
+		var refProxySource = item.Slot.GetComponent<ReferenceProxySource>();
+		var refCopy = item.Slot.AttachComponent<ReferenceCopy<T>>();
+		refCopy.Source.Target = (SyncRef<T>)field;
+		var refCast = item.Slot.AttachComponent<ReferenceCast<T,IWorldElement>>();
+		refCopy.Target.Target = refCast.Source;
+		refCast.Target.Target = refProxySource.Reference;
 	}
 
 	public static FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive<T>.Proxy GetRefProxy<T>(ProtoFluxNode node) where T : class, IWorldElement
