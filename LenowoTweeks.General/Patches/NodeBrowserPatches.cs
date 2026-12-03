@@ -298,11 +298,12 @@ public class NodeBrowserPatches
 			List<string> messages = [
 				"Hello, $USER.", "HAIIIIIIIIIIIIIIIIIIII", "Whatcha here for?", "Lookin' for an illegal type?", "What if it could be SH64?",
 				// if alone, twice the chance of calling the user stinky :D
-				"$USER is stinky.", "$RANDOMUSER is stinky."
+				"$USER is stinky.", "$RANDOMUSER is stinky.",
+				"Surely this is the type...", "500 types."
 			];
-			List<string> aloneMessages = ["Where did everyone go?", "It's quiet here.", "Maybe join another session?"];
-			List<string> otherUserMessages = ["$HOST is watching.", "Where did $RANDOMUSER go?"];
-			List<string> partyMessages = ["<size=700%><color=red>F</color>IH"];
+			List<string> aloneMessages = ["Where did everyone go?", "It's quiet here.", "Surely <i>someone</i> has to be around, right??", "I see you."];
+			List<string> otherUserMessages = ["$HOST is watching.", "Where did $RANDOMUSER go?", "$RANDOMUSER is behind you!!"];
+			List<string> partyMessages = ["<size=700%><color=red>F</color>IH", "ITS A PARTY!!!!!!"];
 
 			var partyMsg = ShouldBeAParty(instance) ? partyMessages : [];
 			var userCountBasedMsgs = world.ActiveUserCount == 1 ? aloneMessages : otherUserMessages;
@@ -445,7 +446,7 @@ public class NodeBrowserPatches
 					AddTypeCustom(instance, ui, gt);
 				} catch
 				{
-					// the type is not anywhere near valid. nice one!
+					
 				}
 			}
 		}
@@ -671,9 +672,9 @@ public class NodeBrowserPatches
 					}
 				}
 			}
-			catch (Exception e)
+			catch
 			{
-				UniLog.Error($"EPIC!!!!\n{e}");
+				
 			}
 
 
