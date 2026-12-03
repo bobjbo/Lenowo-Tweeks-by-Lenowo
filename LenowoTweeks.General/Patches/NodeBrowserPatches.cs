@@ -126,6 +126,7 @@ public class NodeBrowserPatches
 			{
 				TextField? texteditor = editors[i];
 				var panel = texteditor.Slot.Parent.Parent;
+				var thisContent = texteditor.Text.Content.Value;
 				if (panel.ChildrenCount <= 3) continue;
 				var fav = panel[3];
 				var curTypeField = fav.GetComponentOrAttach<TypeField>().Type;
@@ -146,6 +147,11 @@ public class NodeBrowserPatches
 						vm.Index.Value = bad.State.Value ? 1 : 2;
 						fav.GetComponent<Button>().Enabled = true;
 					}
+				}
+				
+				if (thisContent.Equals("fish", StringComparison.InvariantCultureIgnoreCase))
+				{
+					fav.GetComponent<Button>().Enabled = true;
 				}
 			}
 		}
@@ -415,6 +421,13 @@ public class NodeBrowserPatches
 					fav.LocalPressed += (_, _) =>
 					{
 						Type? curType = favSlot.GetComponent<TypeField>()?.Type.Value ?? null;
+						if (texteditor.Text.Content.Value.Equals("fish", StringComparison.InvariantCultureIgnoreCase))
+						{
+							var clip = panel.GetComponentOrAttach<StaticAudioClip>();
+							clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
+							var speed = RandomX.Range(.5f, 2f);
+							panel.PlayOneShot(clip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.1f).MinDistance.Value = 10f;
+						}
 						if (curType == null) return;
 						var curArr = LenowoTweeks_General.defaultTypes.Value;
 						if (curArr.Contains(curType))
