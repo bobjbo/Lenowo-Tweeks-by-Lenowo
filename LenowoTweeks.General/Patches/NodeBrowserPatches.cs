@@ -639,7 +639,7 @@ public class NodeBrowserPatches
 						ui.NestOut();
 
 						fav.ColorDrivers.RemoveAt(1);
-						var vm = iconSlot.GetComponent<ValueMultiplexer<colorX>>();
+						var vm = iconSlot.AttachComponent<ValueMultiplexer<colorX>>();
 						vm.Values.Add().Value = RadiantUI_Constants.Neutrals.DISABLED;
 						vm.Values.Add().Value = LenowoTweeks_Core.primaryUIColor.Value;
 						vm.Values.Add().Value = LenowoTweeks_Core.secondaryUIColor.Value;
