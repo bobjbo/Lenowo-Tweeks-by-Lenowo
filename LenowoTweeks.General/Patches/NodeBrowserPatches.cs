@@ -135,6 +135,17 @@ public class NodeBrowserPatches
 					curTypeField.Value = cType;
 					var bad = fav[0].GetComponent<BooleanAssetDriver<ITexture2D>>();
 					bad.State.Value = defTypes.Value.Contains(cType);
+					var vm = fav[0].GetComponent<ValueMultiplexer<colorX>>();
+					if (types[i] == null)
+					{
+						vm.Index.Value = 0;
+						fav.GetComponent<Button>().Enabled = false;
+					}
+					else
+					{
+						vm.Index.Value = bad.State.Value ? 1 : 2;
+						fav.GetComponent<Button>().Enabled = true;
+					}
 				}
 			}
 		}
@@ -390,16 +401,15 @@ public class NodeBrowserPatches
 					favl.MinWidth.Value = 32;
 
 					fav.ColorDrivers.RemoveAt(1);
-					var bvd = iconSlot.AttachComponent<BooleanValueDriver<colorX>>();
-					bvd.TargetField.Target = fav.Icon.Tint;
-					bvd.TrueValue.Value = LenowoTweeks_Core.primaryUIColor.Value;
-					bvd.FalseValue.Value = LenowoTweeks_Core.secondaryUIColor.Value;
-					var vc = iconSlot.AttachComponent<ValueCopy<bool>>();
-					vc.Source.Target = bad.State;
-					vc.Target.Target = bvd.State;
+					var vm = iconSlot.AttachComponent<ValueMultiplexer<colorX>>();
+					vm.Target.Target = fav.Icon.Tint;
+					vm.Values.Add().Value = RadiantUI_Constants.Neutrals.DISABLED;
+					vm.Values.Add().Value = LenowoTweeks_Core.primaryUIColor.Value;
+					vm.Values.Add().Value = LenowoTweeks_Core.secondaryUIColor.Value;
 
 					var favSlot = fav.Slot;
 					favSlot.GetComponent<RectTransform>().AnchorMin.Value = new(0.945f, 0f);
+					fav.Enabled = false;
 
 					fav.LocalPressed += (_, _) =>
 					{
@@ -410,11 +420,13 @@ public class NodeBrowserPatches
 						{
 							curArr.Remove(curType);
 							bad.State.Value = false;
+							vm.Index.Value = 2;
 						}
 						else
 						{
 							curArr.Add(curType);
 							bad.State.Value = true;
+							vm.Index.Value = 1;
 						}
 						LenowoTweeks_General.defaultTypes.Value = curArr;
 					};
@@ -613,13 +625,12 @@ public class NodeBrowserPatches
 						ui.NestOut();
 
 						fav.ColorDrivers.RemoveAt(1);
-						var bvd = iconSlot.AttachComponent<BooleanValueDriver<colorX>>();
-						bvd.TargetField.Target = fav.Icon.Tint;
-						bvd.TrueValue.Value = LenowoTweeks_Core.primaryUIColor.Value;
-						bvd.FalseValue.Value = LenowoTweeks_Core.secondaryUIColor.Value;
-						var vc = iconSlot.AttachComponent<ValueCopy<bool>>();
-						vc.Source.Target = bad.State;
-						vc.Target.Target = bvd.State;
+						var vm = iconSlot.GetComponent<ValueMultiplexer<colorX>>();
+						vm.Values.Add().Value = RadiantUI_Constants.Neutrals.DISABLED;
+						vm.Values.Add().Value = LenowoTweeks_Core.primaryUIColor.Value;
+						vm.Values.Add().Value = LenowoTweeks_Core.secondaryUIColor.Value;
+						vm.Target.Target = fav.Icon.Tint;
+						vm.Index.Value = 2;
 
 						Slot buttonHolderHolder = buttonHolder.Parent.FindChildOrAdd("TypeHolder");
 						buttonHolderHolder.GetComponentOrAttach<RectTransform>();
@@ -633,6 +644,7 @@ public class NodeBrowserPatches
 						if (LenowoTweeks_General.defaultTypes.Value.Contains(genericArg))
 						{
 							bad.State.Value = true;
+							vm.Index.Value = 1;
 							buttonHolder.OrderOffset = -1000000;
 						}
 
@@ -644,12 +656,14 @@ public class NodeBrowserPatches
 							{
 								curArr.Remove(genericArg);
 								bad.State.Value = false;
+								vm.Index.Value = 2;
 								buttonHolder.OrderOffset += 1000000;
 							}
 							else
 							{
 								curArr.Add(genericArg);
 								bad.State.Value = true;
+								vm.Index.Value = 1;
 								buttonHolder.OrderOffset -= 1000000;
 							}
 							LenowoTweeks_General.defaultTypes.Value = curArr;
