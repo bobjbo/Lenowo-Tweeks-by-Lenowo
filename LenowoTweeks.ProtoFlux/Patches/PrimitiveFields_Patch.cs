@@ -37,24 +37,32 @@ public class PrimitiveFields_Patch
 			overlap.PaddingTop.Value = 2f;
 			overlap.PaddingLeft.Value = 6f;
 			overlap.PaddingRight.Value = 6f;
-			if (true)
+
+			var csf1 = textEditorSlot.GetComponentOrAttach<ContentSizeFitter>();
+			csf1.VerticalFit.Value = SizeFit.PreferredSize;
+			csf1.HorizontalFit.Value = SizeFit.PreferredSize;
+
+			textEditorSlot.Parent.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.PreferredSize;
+			textEditorSlot.Parent.Parent.GetComponentOrAttach<OverlappingLayout>();
+			var csf2 = textEditorSlot.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>();
+			csf2.VerticalFit.Value = SizeFit.PreferredSize;
+			csf2.HorizontalFit.Value = SizeFit.PreferredSize;
+			
+			var csf3 = textEditorSlot.Parent.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>();
+			csf3.VerticalFit.Value = SizeFit.MinSize;
+			csf3.HorizontalFit.Value = SizeFit.MinSize;
+
+			var canv = textEditorSlot.GetComponentInParents<Canvas>();
+			var csf4 = canv.Slot.GetComponentOrAttach<ContentSizeFitter>();
+			csf4.VerticalFit.Value = SizeFit.MinSize;
+			csf4.HorizontalFit.Value = SizeFit.MinSize;
+
+			canv.Size.Value = new(0, 0);
+
+			if (LenowoTweeks_ProtoFlux.ExpandInputsToLeft.Value)
 			{
-				textEditorSlot.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.PreferredSize;
-				textEditorSlot.Parent.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.PreferredSize;
-				textEditorSlot.Parent.Parent.GetComponentOrAttach<OverlappingLayout>();
-				textEditorSlot.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.PreferredSize;
-				textEditorSlot.Parent.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.MinSize;
-				textEditorSlot.GetComponentInParents<Canvas>().Slot.GetComponentOrAttach<ContentSizeFitter>().VerticalFit.Value = SizeFit.MinSize;
-				textEditorSlot.GetComponentInParents<Canvas>().Size.Value.SetY(0f);
-			}
-			if (true)
-			{
-				textEditorSlot.GetComponentOrAttach<ContentSizeFitter>().HorizontalFit.Value = SizeFit.PreferredSize;
-				textEditorSlot.Parent.Parent.GetComponentOrAttach<OverlappingLayout>();
-				textEditorSlot.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>().HorizontalFit.Value = SizeFit.PreferredSize;
-				textEditorSlot.Parent.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>().HorizontalFit.Value = SizeFit.MinSize;
-				textEditorSlot.GetComponentInParents<Canvas>().Slot.GetComponentOrAttach<ContentSizeFitter>().HorizontalFit.Value = SizeFit.MinSize;
-				textEditorSlot.GetComponentInParents<Canvas>().Size.Value.SetX(0f);
+				var rect = canv.Slot.GetComponent<RectTransform>();
+				rect.Pivot.Value = new(1f, 0.5f);
 			}
 		}
 	}
