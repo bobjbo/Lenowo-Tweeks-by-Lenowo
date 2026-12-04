@@ -12,10 +12,10 @@
 		<ProjectReference Include="../LenowoTweeks.ProtoFlux/LenowoTweeks.ProtoFlux.csproj" />
 	</ItemGroup>
 
-	<Target Name="MakeZip" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+	<Target Name="MakeZip" AfterTargets="AfterBuild">
 		<Delete Files="$(OutputPath)LenowoTweeks.AllModules.dll" />
 		<ItemGroup>
-			<InputFiles Include="$(OutputPath)/LenowoTweeks.*.dll" />
+			<InputFiles Include="$(OutputPath)/LenowoTweeks.*.dll" Exclude="$(OutputPath)/LenowoTweeks.AllModules.dll" />
 		</ItemGroup>
 		<Delete Files="$(OutputPath)LenowoTweeks.All.zip" />
 		<RemoveDir Directories="$(OutputPath)Files" />
