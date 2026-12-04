@@ -129,6 +129,7 @@ public class NodeBrowserPatches
 				var thisContent = texteditor.Text.Content.Value;
 				if (panel.ChildrenCount <= 3) continue;
 				var fav = panel[3];
+				var favButton = fav.GetComponent<Button>();
 				var curTypeField = fav.GetComponentOrAttach<TypeField>().Type;
 				if (curTypeField.Value != types[i])
 				{
@@ -140,18 +141,42 @@ public class NodeBrowserPatches
 					if (types[i] == null)
 					{
 						vm.Index.Value = 0;
-						fav.GetComponent<Button>().Enabled = false;
+						favButton.Enabled = false;
 					}
 					else
 					{
 						vm.Index.Value = bad.State.Value ? 1 : 2;
-						fav.GetComponent<Button>().Enabled = true;
+						favButton.Enabled = true;
 					}
+					fav.GetComponent<ButtonAudioClipPlayer>()?.Enabled = false;
 				}
 				
 				if (thisContent.Equals("fish", StringComparison.InvariantCultureIgnoreCase))
 				{
-					fav.GetComponent<Button>().Enabled = true;
+					// slot persistent is used to not try and call this every frame
+					// not that this saves much, but would like to save where i can here
+					if (favButton.IsPersistent)
+					{
+						favButton.Persistent = false;
+						favButton.Enabled = true;
+						var clip = fav.GetComponentOrAttach<StaticAudioClip>(out bool clipAttached);
+						if (clipAttached) clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
+						var player = fav.GetComponentOrAttach<ButtonAudioClipPlayer>(out bool playerAttached);
+						player.Enabled = true;
+						if (playerAttached)
+						{
+							var clipData = player.PressedClips.Add();
+							clipData.Clip.Target = clip;
+							clipData.MinVolume.Value = 0.1f;
+							clipData.MaxVolume.Value = 0.1f;
+							clipData.MaxSpeed.Value = 2f;
+						}
+					}
+				}
+				else
+				{
+					favButton.Persistent = true;
+					if (favButton.Enabled && types[i] == null) favButton.Enabled = false;
 				}
 			}
 		}
@@ -421,13 +446,6 @@ public class NodeBrowserPatches
 					fav.LocalPressed += (_, _) =>
 					{
 						Type? curType = favSlot.GetComponent<TypeField>()?.Type.Value ?? null;
-						if (texteditor.Text.Content.Value.Equals("fish", StringComparison.InvariantCultureIgnoreCase))
-						{
-							var clip = panel.GetComponentOrAttach<StaticAudioClip>();
-							clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
-							var speed = RandomX.Range(.5f, 2f);
-							panel.PlayOneShot(clip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.1f).MinDistance.Value = 10f;
-						}
 						if (curType == null) return;
 						var curArr = LenowoTweeks_General.defaultTypes.Value;
 						if (curArr.Contains(curType))
