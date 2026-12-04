@@ -42,7 +42,7 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 
 	public static ModConfigKey<bool> disableRelayBackground = new("Disable Relay Background", "Disables the background for relays.", false);
 	public static ModConfigKey<bool> expandedProtofluxStringInputs = new("Expanded String Inputs (ProtoFlux)", "This toggles if string fields on protoflux should get bigger based on the text in them", false, "Expanded Protoflux String Inputs");
-	public static ModConfigKey<bool> ExpandInputsToLeft = new("Expand String Inputs To The Left", "If string inputs are expanded, they will expand to the left rather than from the center.", false);
+	public static ModConfigKey<bool> ExpandInputsToLeft = new("Expand String Inputs To The Left", "If string inputs are expanded, they will expand to the left rather than from the center.", true);
 	public static ModConfigKey<bool> disablePhysicalInteraction = new("Disable Physical Interaction", "Disables physical touch on protoflux nodes.", false);
 
 	public static ModConfigKey<bool> initializeProtofluxGlobals = new("Initialize Protoflux Globals", "When enabled, this will try to initialize globals in protoflux, like string inputs for DynamicInputs or booleans in Update", false);
