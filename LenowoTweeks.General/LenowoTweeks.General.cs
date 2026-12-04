@@ -66,7 +66,7 @@ public class LenowoTweeks_General : LenowoTweak
 
 	public static ModConfigKey<bool> addSpacesInNames = new("Add Spaces In Names", "Adds spaces in the component names, like 'Cast_colorX_To_float4' with 'Cast color X To float4'", false);
 
-	public static ModConfigKey<bool> addDefaultTypes = new("Add Default Types", "When picking a generic type with this enabled, some types will be added by default at the top. These will be customizable later!", false);
+	public static ModConfigKey<bool> addDefaultTypes = new("Add Default Types", "When picking a generic type with this enabled, some types will be added by default at the top.", false);
 
 	public static ModConfigurationKey<List<Type>> defaultTypes = new("Default Types", "Default Types When Used With Add Default Types", () => [
 		typeof(float), typeof(float3), typeof(floatQ),
