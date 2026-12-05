@@ -393,10 +393,8 @@ public class NodeBrowserPatches
 				}
 				clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
 				var speed = RandomX.Range(.5f, 2f);
-				for (int i = 0; i < 15; i++)
-				{
-					text.PlayOneShot(clip, distanceSpace: AudioDistanceSpace.Global, speed: speed).MinDistance.Value = 10f;
-				}
+				text.PlayOneShot(clip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.75f);
+				
 			}
 
 			// todo:
