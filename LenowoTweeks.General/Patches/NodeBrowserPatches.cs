@@ -155,7 +155,7 @@ public class NodeBrowserPatches
 				{
 					// slot persistent is used to not try and call this every frame
 					// not that this saves much, but would like to save where i can here
-					if (favButton.IsPersistent)
+					if (favButton.Persistent)
 					{
 						favButton.Persistent = false;
 						favButton.Enabled = true;
