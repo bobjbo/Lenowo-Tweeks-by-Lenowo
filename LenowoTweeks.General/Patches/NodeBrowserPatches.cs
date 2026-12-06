@@ -343,25 +343,24 @@ public class NodeBrowserPatches
 
 			var msg = RandomX.Range(msgs.Count);
 
+			StaticAudioClip? fishClip = null;
+
 			bool fish = msgs[msg] == partyMessages[0];
 			if (fish)
 			{
-				var text = ui.Text("").Slot;
-				text.AttachComponent<Button>();
-				var clip = text.AttachComponent<StaticAudioClip>();
-				text.AttachComponent<ButtonAudioClipPlayer>().PressedClips.Add().Clip.Target = clip;
+				fishClip = ui.Current.AttachComponent<StaticAudioClip>();
+				fishClip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
 				for (int i = 0; i < 2; i++)
 				{
 					var text2 = ui.Text("").Slot;
 					text2.AttachComponent<Button>();
 					var player = text2.AttachComponent<ButtonAudioClipPlayer>();
 					var clipData = player.PressedClips.Add();
-					clipData.Clip.Target = clip;
+					clipData.Clip.Target = fishClip;
 					clipData.MinVolume.Value = 0.1f;
 					clipData.MaxVolume.Value = 0.1f;
 					clipData.MaxSpeed.Value = 2f;
 				}
-				clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
 			}
 
 			var randomUser = ui.World.AllUsers.ToList().GetRandom();
@@ -371,29 +370,32 @@ public class NodeBrowserPatches
 				.Replace("$HOST", ui.World.HostUser.UserName)
 				.Replace("$RANDOMUSER", randomUser.UserName);
 
-			ui.Text($"<size=400%><color=hero.purple>{realMsg}</size>");
+			var textElement = ui.Text($"<size=400%><color=hero.purple>{realMsg}</size>");
 
 			if (fish)
 			{
 				// fish!
-				var text = ui.Text("").Slot;
-				text.AttachComponent<Button>();
-				var clip = text.AttachComponent<StaticAudioClip>();
-				text.AttachComponent<ButtonAudioClipPlayer>().PressedClips.Add().Clip.Target = clip;
-				for (int i = 0; i < 2; i++)
+				for (int i = 0; i < 3; i++)
 				{
-					var text2 = ui.Text("").Slot;
-					text2.AttachComponent<Button>();
+					Slot text2;
+					if (i == 0)
+					{
+						text2 = textElement.Slot;
+					}
+					else
+					{
+						text2 = ui.Text("").Slot;
+						text2.AttachComponent<Button>();
+					}
 					var player = text2.AttachComponent<ButtonAudioClipPlayer>();
 					var clipData = player.PressedClips.Add();
-					clipData.Clip.Target = clip;
+					clipData.Clip.Target = fishClip;
 					clipData.MinVolume.Value = 0.1f;
 					clipData.MaxVolume.Value = 0.1f;
 					clipData.MaxSpeed.Value = 2f;
 				}
-				clip.URL.Value = new("resdb:///1ed74a85e7d9a8e2456fadbd276cb9dd223ad96377ad230409693d408524606e.wav");
 				var speed = RandomX.Range(.5f, 2f);
-				text.PlayOneShot(clip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.75f);
+				textElement.Slot.PlayOneShot(fishClip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.75f);
 				
 			}
 
