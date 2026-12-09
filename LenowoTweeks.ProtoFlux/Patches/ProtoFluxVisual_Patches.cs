@@ -247,24 +247,29 @@ public class ProtoFluxVisual_Patches
 	[HarmonyPatch(typeof(ProtoFluxWireManager), "OnAwake")]
 	public static void OnAwakeHook(ProtoFluxWireManager __instance)
 	{
-		try
+		// not sure how this could even happen but better to be safe?
+		if (__instance?.Slot == null) return;
+		__instance.Slot.RunInUpdates(LenowoTweeks_ProtoFlux.collapseAwakeDelay.Value, () =>
 		{
-			__instance.Slot.RunInUpdates(LenowoTweeks_ProtoFlux.collapseAwakeDelay.Value, () =>
+			try
 			{
 				if (__instance?.Slot != null && __instance.Slot.Name != "TempWire"
 					&& __instance?.ConnectPoint?.Target != null)
 				{
 					if (__instance.Slot.GetComponents<ProtoFluxWireManager>().Count == 1)
 					{
-						AddNodeToField(__instance.ConnectPoint.Target.Parent,
-							__instance.Slot.Parent.FindParent(s => s.Name == "<NODE_UI>").Parent.GetComponent<ProtoFluxNode>());
+						var fluxNode = __instance.Slot.Parent.FindParent(s => s.Name == "<NODE_UI>")?.Parent?.GetComponent<ProtoFluxNode>();
+						if (fluxNode != null)
+						{
+							AddNodeToField(__instance.ConnectPoint.Target.Parent, fluxNode);	
+						}
 					}
 				}
-			});
-		} catch (Exception e)
-		{
-			UniLog.Error("Encountered an ERROR in OnDestroyHook: " + e.Message + "\n" + e.StackTrace, false);
-		}
+			} catch (Exception e)
+			{
+				UniLog.Error("Encountered an ERROR in OnAwakeHook: " + e.Message + "\n" + e.StackTrace, false);
+			}
+		});
 	}
 
 	[HarmonyPrefix]
@@ -280,8 +285,11 @@ public class ProtoFluxVisual_Patches
 
 				if (__instance.Slot.GetComponents<ProtoFluxWireManager>().Count == 1)
 				{
-					RemoveNodeFromField(__instance.ConnectPoint.Target.Parent,
-						__instance.Slot.Parent.FindParent(s => s.Name == "<NODE_UI>").Parent.GetComponent<ProtoFluxNode>());
+					var fluxNode = __instance.Slot.Parent.FindParent(s => s.Name == "<NODE_UI>")?.Parent?.GetComponent<ProtoFluxNode>();
+					if (fluxNode != null)
+					{
+						RemoveNodeFromField(__instance.ConnectPoint.Target.Parent, fluxNode);
+					}
 				}
 			}
 		} catch (Exception e)
