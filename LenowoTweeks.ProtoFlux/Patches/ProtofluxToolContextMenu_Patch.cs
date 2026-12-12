@@ -35,25 +35,23 @@ public class ProtofluxToolContextMenu_Patch
 				{
 					targetNode.OpenInspectorForTarget();
 				};
+				newItem.Slot.AttachComponent<ReferenceProxySource>().Reference.Target = targetNode.Slot;
 			}
 
 			if (LenowoTweeks_ProtoFlux.InspectNodeSource.Value)
 			{
-				IWorldElement? possibleTarget = null;
 				ISyncRef? possibleRef = null;
 				Type nodeType = targetNode.GetType();
 				Type baseType = nodeType.IsGenericType ? nodeType.GetGenericTypeDefinition() : nodeType;
 				if (baseType == typeof(ValueSource<>) || baseType == typeof(ObjectValueSource<>) || baseType == typeof(ReferenceSource<>) || baseType == typeof(ElementSource<>))
 				{
 					possibleRef = Traverse.Create(targetNode).Property<ISyncRef>("RootSourceReference").Value;
-					possibleTarget = possibleRef.Target;
 				}
 				else if (baseType == typeof(ValueFieldDrive<>) || baseType == typeof(ObjectFieldDrive<>))
 				{
 					MethodInfo getRootProxy = nodeType.GetMethod("GetRootProxy");
 					dynamic proxy = getRootProxy.Invoke(targetNode, new object[] { false });
 					possibleRef = proxy?.Drive;
-					possibleTarget = proxy?.Drive.Target;
 
 				}
 				else if (baseType == typeof(ReferenceDrive<>))
@@ -63,19 +61,17 @@ public class ProtofluxToolContextMenu_Patch
 					MethodInfo getRefProxy = _getRefProxy?.MakeGenericMethod(nodeInnerType);
 					dynamic proxy = getRefProxy.Invoke(null, new object[] { targetNode });
 					possibleRef = proxy?.Drive;
-					possibleTarget = proxy?.Drive.Target;
 				}
 
-				if (possibleTarget != null || possibleRef != null)
+				if (possibleRef != null)
 				{
 					var newItem = menu.AddItem("Open Source", new Uri("resdb:///bce306daeb7aec97fee14ea9d6f3320c86fd9a102554167c520e5feb048aba94.png"), new colorX?(colorX.Orange));
 					newItem.Button.LocalPressed += (_, _) =>
 					{
-						possibleRef.OpenInspectorForTarget(openWorkerOnly: true);
-						//possibleTarget.OpenInspectorForTarget(openWorkerOnly: true);
+						possibleRef.Target.OpenInspectorForTarget(openWorkerOnly: true);
 						menu.Close();
 					};
-					newItem.Slot.AttachComponent<ReferenceProxySource>().Reference.Target = possibleTarget;
+					newItem.Slot.AttachComponent<ReferenceProxySource>().Reference.Target = possibleRef.Target;
 					if (possibleRef != null)
 					{
 						typeof(ProtofluxToolContextMenu_Patch).GetMethod(nameof(MakeRefReceiver)).MakeGenericMethod(possibleRef.TargetType).Invoke(null, [newItem, possibleRef]);
