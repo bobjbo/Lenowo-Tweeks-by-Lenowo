@@ -54,7 +54,7 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 
 	public static ModConfigKey<bool> AllowGooberUnpack = new("Allow GooberPrint Unpack", "If the held slot is packed with GooberPrint, replace the \"Unpack\" button with \"GP Unpack\" which will spawn and unpack in GooberPrint when pressed", false);
 	public static ModConfigKey<bool> MoreGooberUnpack = new("More GooberPrint Unpacking", "If the held slot is packed with GooberPrint, tagged GPFolder or has a child tagged GPFolder, replace \"Unpack\" with \"GP Unpack\".", false, "GooberPrint Unpack - Greedy Mode");
-	public static ModConfigKey<bool> GooberUnpackFluxSlots = new("Unpack Flux Slots with GooberPrint", "If the held slot has any children with a Flux node, replace \"Unpack\" with \"GP Unpack\".", false);
+	public static ModConfigKey<bool> GooberUnpackFluxSlots = new("Unpack Flux Slots with GooberPrint", "If the held slot has any children with a Flux node, replace \"Unpack\" with \"GP Unpack\". Currently requires manually doubleclicking the unpack button due to other checks.", false);
 	public static ModConfigKey<bool> AlwaysGooberUnpack = new("Always Unpack with GooberPrint", "Always replace \"Unpack\" with \"GP Unpack\". This may cause problems on non-flux slots!", false);
 
 	public static ModConfigKey<bool> InspectNodeShortcut = new("Allow Opening Inspector On Nodes", "If enabled, adds a new context menu item, which will open an inspector on the hovered ProtoFluxNode", false, "Node Quick Inspect");
