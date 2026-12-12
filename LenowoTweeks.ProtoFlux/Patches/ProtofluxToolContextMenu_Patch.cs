@@ -182,21 +182,24 @@ public class ProtofluxToolContextMenu_Patch
 	{
 		if (argument is Slot slot)
 		{
-			bool isVeryGreedyGoober = LenowoTweeks_ProtoFlux.VeryGreedyGooberUnpack.Value;
-			bool isGreedyGoober = LenowoTweeks_ProtoFlux.GreedyGooberUnpack.Value;
-			bool isNormalGoober = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
-			bool isGoober = isVeryGreedyGoober || isNormalGoober || isGreedyGoober;
-			bool isGooberUnpack = isVeryGreedyGoober;
-			if (!isVeryGreedyGoober)
+			bool alwaysGPUnpack = LenowoTweeks_ProtoFlux.AlwaysGooberUnpack.Value;
+			bool checkContainsFluxNode = LenowoTweeks_ProtoFlux.GooberUnpackFluxSlots.Value;
+			bool checkMoreGP = LenowoTweeks_ProtoFlux.MoreGooberUnpack.Value;
+			bool tryUnpackInGP = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
+			bool checkGPTag = tryUnpackInGP || checkMoreGP;
+			bool isUnpackingInGP = alwaysGPUnpack;
+			if (!alwaysGPUnpack)
 			{
 				string tag = slot.Tag;
-				isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
-				if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || slot.FindChild(c => c.Tag == "GPFolder", 0) != null;
+				if (checkGPTag) isUnpackingInGP = !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
+				if (checkMoreGP) isUnpackingInGP |= tag == "GPFolder" || slot.FindChild(c => c.Tag == "GPFolder", 0) != null;
+				if (checkContainsFluxNode) isUnpackingInGP |= slot.Children.Any(s => s.GetComponent<ProtoFluxNode>() != null);
 			}
-			string unpackInPrintMsg = $"GP Unpack <size=50%>{slot.Name}</size>";
-			var newLabel = isGooberUnpack ? unpackInPrintMsg : label;
-			var newColor = isGooberUnpack ? colorX.Purple : color;
-			return menu.AddRefItem(in newLabel, icon, newColor, action, argument);
+			if (isUnpackingInGP)
+			{
+				var unpackInPrintMsg = (LocaleString)$"GP Unpack <size=50%>{slot.Name}</size>";
+				return menu.AddRefItem(in unpackInPrintMsg, icon, colorX.Purple, action, argument);
+			}
 		}
 		return menu.AddRefItem(in label, icon, color, action, argument);
 	}

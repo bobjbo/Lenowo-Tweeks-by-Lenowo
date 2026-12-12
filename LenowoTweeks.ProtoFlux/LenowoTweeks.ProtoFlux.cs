@@ -52,9 +52,10 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 	public static ModConfigKey<bool> protofluxEditableNames = new("Protoflux Editable Node Names", "Allows Protoflux inputs/displays/calls to be renamed using a button", false, "Protoflux Editable Names");
 	public static ModConfigKey<bool> allProtofluxEditableNames = new("Allow editing all protoflux names", "Allows ALL Protoflux nodes to be renamed. Requires editable node names to be enabled.", false, "All Protoflux Editable Names");
 
-	public static ModConfigKey<bool> AllowGooberUnpack = new("Allow GooberPrint Unpack", "If the held slot is a GooberPrint packed slot, allow the spawning of a new print and auto unpack rather than normal unpacking", false);
-	public static ModConfigKey<bool> GreedyGooberUnpack = new("GooberPrint Unpack - Greedy Mode", "If the held slot is a GooberPrint packed slot, A GPFolder tagged slot, or has a child tagged GPFolder, allow spawning a gooberprint on that slot.", false);
-	public static ModConfigKey<bool> VeryGreedyGooberUnpack = new("GooberPrint Unpack - Very Greedy Mode", "All slots will unpack in gooberprint. May cause problems with non-flux slots.", false);
+	public static ModConfigKey<bool> AllowGooberUnpack = new("Allow GooberPrint Unpack", "If the held slot is packed with GooberPrint, replace the \"Unpack\" button with \"GP Unpack\" which will spawn and unpack in GooberPrint when pressed", false);
+	public static ModConfigKey<bool> MoreGooberUnpack = new("More GooberPrint Unpacking", "If the held slot is packed with GooberPrint, tagged GPFolder or has a child tagged GPFolder, replace \"Unpack\" with \"GP Unpack\".", false, "GooberPrint Unpack - Greedy Mode");
+	public static ModConfigKey<bool> GooberUnpackFluxSlots = new("Unpack Flux Slots with GooberPrint", "If the held slot has any children with a Flux node, replace \"Unpack\" with \"GP Unpack\".", false);
+	public static ModConfigKey<bool> AlwaysGooberUnpack = new("Always Unpack with GooberPrint", "Always replace \"Unpack\" with \"GP Unpack\". This may cause problems on non-flux slots!", false);
 
 	public static ModConfigKey<bool> InspectNodeShortcut = new("Allow Opening Inspector On Nodes", "If enabled, adds a new context menu item, which will open an inspector on the hovered ProtoFluxNode", false, "Node Quick Inspect");
 	public static ModConfigKey<bool> InspectNodeSource = new("Allow Opening Inspector On Source", "If enabled, adds a new context menu item, which will open an inspector on the slot/component of the field from the source/drive node", false);
@@ -97,7 +98,8 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 			{
 				{ "Base", [ disableRelayBackground, expandedProtofluxStringInputs, ExpandInputsToLeft, nohelp, disablePhysicalInteraction, initializeProtofluxGlobals, useProperDelegateNames ] },
 				{ "Node Renaming", [ protofluxEditableNames, allProtofluxEditableNames ] },
-				{ "Context Menu", [ AllowGooberUnpack, GreedyGooberUnpack, VeryGreedyGooberUnpack, InspectNodeShortcut, InspectNodeSource ] },
+				{ "Context Menu", [ InspectNodeShortcut, InspectNodeSource ] },
+				{ "GooberPrint", [ AllowGooberUnpack, MoreGooberUnpack, GooberUnpackFluxSlots, AlwaysGooberUnpack ] },
 				{ "Custom Connections", [ useCustomProtofluxConnections, AllowFluxVisualsOverride, wireImageWrapMode, wireTextureFilterMode, wireConnectorFlipUV, wireTextureColor, connectorTextureColor, wireRenderQueue ] },
 				{ "Custom Connections - Image URLs", [ customProtofluxWireUIX, customProtofluxConnectorUIX, customProtofluxEmptyConnectorUIX ] },
 				{ "Collapsing", [ collapsibleProtoflux, collapseThreshold, collapseAwakeDelay ]}

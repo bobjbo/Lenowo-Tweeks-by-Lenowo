@@ -16,23 +16,23 @@ public class ProtoFlux_GooberPrint
 	[HarmonyPatch(typeof(ProtoFluxTool), "OnUnpack")]
 	public static bool CheckUnpackInPrint(Slot root)
 	{
-		bool isVeryGreedyGoober = LenowoTweeks_ProtoFlux.VeryGreedyGooberUnpack.Value;
-		bool isGreedyGoober = LenowoTweeks_ProtoFlux.GreedyGooberUnpack.Value;
-		bool isNormalGoober = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
-		bool isGoober = isVeryGreedyGoober || isNormalGoober || isGreedyGoober;
-
-		if (!isGoober) return true;
-
-		if (!isVeryGreedyGoober)
+		bool alwaysGPUnpack = LenowoTweeks_ProtoFlux.AlwaysGooberUnpack.Value;
+		bool checkContainsFluxNode = LenowoTweeks_ProtoFlux.GooberUnpackFluxSlots.Value;
+		bool checkMoreGP = LenowoTweeks_ProtoFlux.MoreGooberUnpack.Value;
+		bool tryUnpackInGP = LenowoTweeks_ProtoFlux.AllowGooberUnpack.Value;
+		bool checkGPTag = tryUnpackInGP || checkMoreGP;
+		bool isUnpackingInGP = alwaysGPUnpack;
+		if (!alwaysGPUnpack)
 		{
 			string tag = root.Tag;
-			bool isGooberUnpack = isGoober && !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
-			if (isGreedyGoober) isGooberUnpack |= tag == "GPFolder" || root.FindChild(c => c.Tag == "GPFolder", 0) != null;
-
-			if (!isGooberUnpack) return true;
+			if (checkGPTag) isUnpackingInGP = !string.IsNullOrWhiteSpace(tag) && tag.StartsWith("[") && tag.Contains("&");
+			if (checkMoreGP) isUnpackingInGP |= tag == "GPFolder" || root.FindChild(c => c.Tag == "GPFolder", 0) != null;
+			if (checkContainsFluxNode) isUnpackingInGP |= root.Children.Any(s => s.GetComponent<ProtoFluxNode>() != null);
 		}
 
-		// goober
+		if (!isUnpackingInGP) return true;
+
+		// new goober
 
 		root.StartTask(async () =>
 		{
@@ -59,13 +59,16 @@ public class ProtoFlux_GooberPrint
 
 			if (GooberPrint == null || GooberPrint.IsRemoved) return;
 
-			Slot GooberProcessing = GooberPrint.Children.First();
+			Slot GooberProcessing = GooberPrint.Children[0];
 
+			// writing the variable is fine, but unpacking + snapping requires a delay between the steps.
 
 			GooberProcessing.WriteDynamicVariable<Slot>("GooberPrint/UnpackRoot", root);
 
 			await new Updates(6);
 
+			// unpacking a GP packed slot is normal, but GPFolder / a slot that contains a GPFolder is not intended, but supported (because i added it)
+			// i could do the check here, but in the case that the check needs to change, it being on the item itself means the mod doesnt have to update.
 			ProtoFluxHelper.DynamicImpulseHandler.TriggerDynamicImpulse(GooberProcessing, "GPUnpack", false, null);
 
 			await new Updates(6);
