@@ -119,85 +119,122 @@ public class MemberActionsPatches
 					menu.Close();
 				};
 			}
-			if (target is IField field && !field.IsDriven && field.IsDrivable)
+			if (target is IField field && field.IsDrivable)
 			{
-				if (target is ISyncRef fieldRef)
+				if (field.IsDriven)
 				{
-					if (fieldRef is IAssetRef assetRef)
+					if (LenowoTweeks_Inspectors.moreMemberActions.Value)
 					{
-						menu.AddItem("Create Boolean Asset Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+						if (target is ISyncRef fieldRef)
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanAssetDriver)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef]);
-							menu.Close();
-						};
+							menu.AddItem("Convert To Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceMultiDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, true]);
+								menu.Close();
+							};
+						}
+						else
+						{
+							menu.AddItem("Convert To Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueMultiDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field, true]);
+								menu.Close();
+							};
+						}
 					}
-					menu.AddItem("Create Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
-					{
-						typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
-						menu.Close();
-					};
-					menu.AddItem("Create Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
-					{
-						typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceUserOverride)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
-						menu.Close();
-					};
-
-					menu.AddItem("Create Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
-					{
-						typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
-						menu.Close();
-					};
 				}
 				else
 				{
-					var coder = Traverse.Create(typeof(Coder<>).MakeGenericType(field.ValueType));
-
-					if (coder.Property<bool>("SupportsLerp").Value) // gradient drivers
+					if (target is ISyncRef fieldRef)
 					{
-						menu.AddItem("Create Gradient Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+						if (fieldRef is IAssetRef assetRef)
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeGradientDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
-							menu.Close();
-						};
-					}
-
-					if (coder.Property<bool>("IsEnginePrimitive").Value)
-					{
-						menu.AddItem("Create Boolean Value Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Create Boolean Asset Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanAssetDriver)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef]);
+								menu.Close();
+							};
+						}
+						menu.AddItem("Create Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
 						menu.AddItem("Create Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeValueUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceUserOverride)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
-						if (LenowoTweeks_Inspectors.moreMemberActions.Value)
-						{
-							if (field.ValueType == typeof(bool))
-							{
-								menu.AddItem("Create Boolean Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
-								{
-									typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanUserOverride)).Invoke(null, [field]);
-									menu.Close();
-								};
-							}
-							else if (coder.Property<bool>("SupportsAddSub").Value && coder.Property<bool>("SupportsMinMax").Value && coder.Property<bool>("SupportsDiv").Value)
-							{
-								menu.AddItem("Create Numeric Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
-								{
-									typeof(MemberActionsPatches).GetMethod(nameof(MakeNumericUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
-									menu.Close();
-								};
-							}
-						}
 
 						menu.AddItem("Create Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
+
+						menu.AddItem("Create Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+						{
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceMultiDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, false]);
+							menu.Close();
+						};
+					}
+					else
+					{
+						var coder = Traverse.Create(typeof(Coder<>).MakeGenericType(field.ValueType));
+
+						if (coder.Property<bool>("SupportsLerp").Value) // gradient drivers
+						{
+							menu.AddItem("Create Gradient Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeGradientDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								menu.Close();
+							};
+						}
+
+						if (coder.Property<bool>("IsEnginePrimitive").Value)
+						{
+							menu.AddItem("Create Boolean Value Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								menu.Close();
+							};
+							menu.AddItem("Create Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								menu.Close();
+							};
+							if (LenowoTweeks_Inspectors.moreMemberActions.Value)
+							{
+								if (field.ValueType == typeof(bool))
+								{
+									menu.AddItem("Create Boolean Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+									{
+										typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanUserOverride)).Invoke(null, [field]);
+										menu.Close();
+									};
+								}
+								else if (coder.Property<bool>("SupportsAddSub").Value && coder.Property<bool>("SupportsMinMax").Value && coder.Property<bool>("SupportsDiv").Value)
+								{
+									menu.AddItem("Create Numeric Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+									{
+										typeof(MemberActionsPatches).GetMethod(nameof(MakeNumericUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+										menu.Close();
+									};
+								}
+							}
+
+							menu.AddItem("Create Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								menu.Close();
+							};
+
+							menu.AddItem("Create Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueMultiDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field, false]);
+								menu.Close();
+							};
+						}
 					}
 				}
 			}
@@ -416,6 +453,60 @@ public class MemberActionsPatches
 
 			vuo.CreateSpawnUndoPoint();
 			vuo.Target.Target = field;
+
+		} catch (Exception e)
+		{
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicValueDriver:\n{e}");
+		} finally
+		{
+			field.World.EndUndoBatch();
+		}
+	}
+
+	public static void MakeReferenceMultiDriver<T>(SyncRef<T> field, bool convert = false) where T : class, IWorldElement
+	{
+		try
+		{
+			field.World.BeginUndoBatch("Create Reference Multi Driver");
+
+			var rmd = field.FindNearestParent<Slot>().AttachComponent<ReferenceMultiDriver<T>>();
+			rmd.CreateSpawnUndoPoint();
+			
+			if (convert)
+			{
+				var asLink = (LinkBase<SyncRef<T>>)field.DirectLink;
+				asLink.ReleaseLink(true);
+				asLink.Target = rmd.Reference;
+			}
+
+			rmd.Drives.Add().Target = field;
+
+		} catch (Exception e)
+		{
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicReferenceDriver:\n{e}");
+		} finally
+		{
+			field.World.EndUndoBatch();
+		}
+	}
+
+	public static void MakeValueMultiDriver<T>(IField<T> field, bool convert = false)
+	{
+		try
+		{
+			field.World.BeginUndoBatch("Create Value Multi Driver");
+
+			var vmd = field.FindNearestParent<Slot>().AttachComponent<ValueMultiDriver<T>>();
+			vmd.CreateSpawnUndoPoint();
+
+			if (convert)
+			{
+				var asLink = (LinkBase<IField<T>>)field.DirectLink;
+				asLink.ReleaseLink(true);
+				asLink.Target = vmd.Value;
+			}
+
+			vmd.Drives.Add().Target = field;
 
 		} catch (Exception e)
 		{
