@@ -470,20 +470,22 @@ public class MemberActionsPatches
 			field.World.BeginUndoBatch("Create Reference Multi Driver");
 
 			var rmd = field.FindNearestParent<Slot>().AttachComponent<ReferenceMultiDriver<T>>();
-			rmd.CreateSpawnUndoPoint();
 			
 			if (convert)
 			{
 				var asLink = (LinkBase<SyncRef<T>>)field.DirectLink;
-				asLink.ReleaseLink(true);
-				asLink.Target = rmd.Reference;
+				asLink.UndoableSet(rmd.Reference);
 			}
 
-			rmd.Drives.Add().Target = field;
+			rmd.CreateSpawnUndoPoint();
+
+			var newDrive = rmd.Drives.Add();
+
+			newDrive.UndoableSet(field);
 
 		} catch (Exception e)
 		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicReferenceDriver:\n{e}");
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeReferenceMultiDriver:\n{e}");
 		} finally
 		{
 			field.World.EndUndoBatch();
@@ -497,20 +499,24 @@ public class MemberActionsPatches
 			field.World.BeginUndoBatch("Create Value Multi Driver");
 
 			var vmd = field.FindNearestParent<Slot>().AttachComponent<ValueMultiDriver<T>>();
-			vmd.CreateSpawnUndoPoint();
 
 			if (convert)
 			{
 				var asLink = (LinkBase<IField<T>>)field.DirectLink;
-				asLink.ReleaseLink(true);
-				asLink.Target = vmd.Value;
+				asLink.UndoableSet(vmd.Value);
 			}
 
-			vmd.Drives.Add().Target = field;
+			vmd.CreateSpawnUndoPoint();
+
+			var newDrive = vmd.Drives.Add();
+
+			newDrive.UndoableSet(field);
+
+			//newDrive.Target = field;
 
 		} catch (Exception e)
 		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicValueDriver:\n{e}");
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeValueMultiDriver:\n{e}");
 		} finally
 		{
 			field.World.EndUndoBatch();
