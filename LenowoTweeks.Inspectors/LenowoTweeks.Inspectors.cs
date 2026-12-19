@@ -44,6 +44,8 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 	public static ModConfigKey<bool> nohelp = new("Disable Help Buttons", "disables the help buttons in the inspctor and context menu", false, "No Help");
 
 	public static ModConfigKey<bool> expandedStringInputs = new("Expanded String Inputs", "This toggles if string fields on inspectors should get bigger based on the text in them.", false);
+	public static ModConfigKey<bool> dontExpandStringsInLists = new("Dont Expand String Inputs In Lists", "If the string input is in a ListEditor, do not expand it.", false);
+
 
 	public static ModConfigKey<bool> modifiedInspectorUIX = new("Modified Inspector UIX", "This toggles if the inspector UIX Fields should load in the custom way.", false);
 	public static ModConfigKey<FieldNameMode> fieldNameMode = new("Field Name Mode", "This controls how the fields are named in the inspector.", Patches.FieldNameMode.Normal);
@@ -97,7 +99,7 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 		{
 			"Inspectors", new()
 			{
-				{ "Base", [ modifiedInspectorUIX, fieldNameMode, /*copyComponentsToButtons,*/ nohelp, expandedStringInputs, slotInspectorResetAll, extraMemberActions, moreMemberActions, defaultUIXPanelColor, variableSpaceForWorkers ] },
+				{ "Base", [ modifiedInspectorUIX, fieldNameMode, /*copyComponentsToButtons,*/ nohelp, expandedStringInputs, dontExpandStringsInLists, slotInspectorResetAll, extraMemberActions, moreMemberActions, defaultUIXPanelColor, variableSpaceForWorkers ] },
 				{ "Components", [ collapseComponents, collapsedComponentColor, expandedComponentColor, collapseMinComponents, collapseMinFields, componentHeaderBaseFields, componentHeaderBaseFieldsRemoveOriginal, modifiedComponentHeaders, driveComponentHeaders, dynvarComponentHeaderName, sortComponentsByUpdateOrder, commentHeaderMode ]},
 				{ "Lists", [ listCollapsing, maxListElementsForAutoCollapse, bagCollapsing, maxBagElementsForAutoCollapse ]},
 				{ "Blendshapes", [ displayIndexWithBlendshape, allowSearchingBlendshapes ] },

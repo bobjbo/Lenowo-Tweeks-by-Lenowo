@@ -84,6 +84,7 @@ public class PrimitiveFields_Patch
 
 
 		if (!LenowoTweeks_Inspectors.expandedStringInputs.Value) return;
+		if (LenowoTweeks_Inspectors.dontExpandStringsInLists.Value && Panel.Parent.Name == "Element" && Panel.Parent.Parent.GetComponent<ListEditor>() != null) return;
 
 		if (____target.Target.ValueType == typeof(string) || ____target.Target.ValueType == typeof(Uri))
 		{
