@@ -27,7 +27,7 @@ namespace LenowoTweeks.General;
 public class LenowoTweeks_General : LenowoTweak
 {
 	private static Assembly ModAssembly => typeof(LenowoTweeks_General).Assembly;
-	internal const string VERSION_CONSTANT = "2.1.1";
+	internal const string VERSION_CONSTANT = "2.1.2";
 	const string ModName = "Lenowo Tweeks (General)";
 
 	public override string ModuleName => "General";
@@ -131,7 +131,7 @@ public class LenowoTweeks_General : LenowoTweak
 
 	public static void ModSettings_BuildModUi(UIBuilder ui)
 	{
-		LenowoTweeks_Core.ModSettings_BuildModUi(ui);
+		LenowoTweeks_Core.GenerateUIForMod(ui, ModName);
 	}
 
 	public override void DefineConfiguration(ModConfigurationDefinitionBuilder builder)

@@ -21,7 +21,7 @@ namespace LenowoTweeks.Core;
 public class LenowoTweeks_Core : LenowoTweak
 {
 	private static Assembly ModAssembly => typeof(LenowoTweeks_Core).Assembly;
-	internal const string VERSION_CONSTANT = "2.1.1";
+	internal const string VERSION_CONSTANT = "2.1.2";
 	const string ModName = "Lenowo Tweeks (Core)";
 
 	public override string ModuleName => "Core";
@@ -41,6 +41,11 @@ public class LenowoTweeks_Core : LenowoTweak
 	public static ModConfigKey<colorX> primaryUIColor = new("Primary UI Color", "Controls the primary color used for any custom UI in this mod", RadiantUI_Constants.Hero.YELLOW);
 	public static ModConfigKey<colorX> secondaryUIColor = new("Secondary UI Color", "Controls the primary color used for any custom UI in this mod", RadiantUI_Constants.Hero.ORANGE);
 
+	public static ModConfigKey<float> configItemSpacing = new("Config Item Spacing", "How much spacing there should be between items in the config. Requires refreshing the UI", 4);
+
+	public static ModConfigKey<bool> combineModConfigs = new("Combine Mod Configs", "If all the configs should be combined into a single UI in ResoniteModSettings. Requires refreshing the UI", true);
+
+
 
 	public static ModConfiguration? Config;
 
@@ -49,7 +54,7 @@ public class LenowoTweeks_Core : LenowoTweak
 		{
 			"Mod Specific", new()
 			{
-				{ "Base", [ ensureConfigSpace, primaryUIColor, secondaryUIColor ] }
+				{ "Base", [ ensureConfigSpace, primaryUIColor, secondaryUIColor, configItemSpacing, combineModConfigs ] }
 			}
 		}
 	};
@@ -58,16 +63,21 @@ public class LenowoTweeks_Core : LenowoTweak
 	public override Dictionary<string, Dictionary<string, List<IModConfigItem>>> GetKeys => SortedConfigKeys;
 	public override int ConfigOrder => -10;
 
-	public static void GenerateUI(UIBuilder ui)
+	public static void GenerateUI(UIBuilder ui, string modID)
 	{
-		new ConfigUIBuilder(LoadedTweaks).BuildConfigUI(ui);
+		new ConfigUIBuilder(LoadedTweaks).BuildConfigUI(ui, modID);
 	}
 	public static void ModSettings_BuildModUi(UIBuilder ui)
+	{
+		GenerateUIForMod(ui, ModName);
+	}
+
+	public static void GenerateUIForMod(UIBuilder ui, string modID)
 	{
 		// this is stupid.
 		// - The last mod in the list is likely the most recent version from HotReload. if not hotreloaded, will be the main instance.
 		var mostRecentMod = ModLoader.Mods().Last(m => m.Name == ModName);
-		mostRecentMod.InvokeMethod("GenerateUI", ui);
+		mostRecentMod.InvokeMethod("GenerateUI", ui, modID);
 	}
 
 	public override void DefineConfiguration(ModConfigurationDefinitionBuilder builder)

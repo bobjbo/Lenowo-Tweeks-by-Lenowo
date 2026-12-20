@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection.Emit;
 
 using Elements.Core;
@@ -300,6 +301,33 @@ public static class Helpers
 	{
 		await root.LoadObjectAsync(uri);
 		root.GetComponent<InventoryItem>()?.Unpack();
+	}
+
+
+	// enum helpers
+	public static int EnumToInt<T>(T val) where T: unmanaged, Enum
+	{
+		return ((IConvertible)val).ToInt32(CultureInfo.InvariantCulture);
+	}
+
+	public static T IntToEnum<T>(int val) where T: unmanaged, Enum
+	{
+		return (T)(object)val;
+	}
+
+	public static T SetEnumFlag<T>(T cur, T flag, bool set) where T: unmanaged, Enum
+	{
+		if (set)
+		{
+			if (cur.HasFlag(flag)) return cur;
+			return IntToEnum<T>(EnumToInt(cur) | EnumToInt(flag));
+		}
+		return IntToEnum<T>(EnumToInt(cur) & ~EnumToInt(flag));
+	}
+
+	public static T ToggleFlag<T>(T cur, T flag) where T: unmanaged, Enum
+	{
+		return SetEnumFlag(cur, flag, !cur.HasFlag(flag));
 	}
 
 

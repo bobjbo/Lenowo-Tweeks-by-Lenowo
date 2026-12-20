@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Text.RegularExpressions;
 
-using Elements.Assets;
 using Elements.Core;
 
 using FrooxEngine;
@@ -12,11 +11,9 @@ using HarmonyLib;
 
 using LenowoTweeks.Core;
 
-using ProtoFlux.Core;
-
 namespace LenowoTweeks.Inspectors.Patches;
 
-[Flags]
+[Flags, DefaultEnum<CommentHeaderMode>(Default)]
 public enum CommentHeaderMode
 {
 	ShowComponent = 1,

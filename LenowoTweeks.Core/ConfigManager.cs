@@ -1,6 +1,5 @@
 #pragma warning disable CS8603 // Possible null reference return.
 
-using System.Collections.Immutable;
 using System.Reflection;
 
 using Elements.Core;
@@ -77,6 +76,19 @@ public class ModConfigButton(string name, Action onClicked) : IModConfigItem
 	public Action OnClicked = onClicked;
 }
 
+public class ModConfigHeader(string text) : IModConfigItem
+{
+	public string Text = text;
+}
+
+public class ModConfigFlags<T>(string name, string description, T defaultValue, string overrideKey = "") : ModConfigKey<T>(name, description, defaultValue, overrideKey) where T: unmanaged, Enum
+{
+	public override void BuildField(ConfigUIBuilder builder, UIBuilder ui)
+	{
+		builder.BuildFlagsField<T>(ui, this);
+	}
+}
+
 #endregion
 
 #region Config UI Builder
@@ -118,13 +130,15 @@ public class ConfigUIBuilder()
 		}
 	}
 
-	public void BuildConfigUI(UIBuilder ui)
+	public void BuildConfigUI(UIBuilder ui, string modID)
 	{
 		if (mappings.Count == 0) return;
 
 		KeyType mergedConfigs = [];
 		foreach (var kv in mappings)
 		{
+			if (!LenowoTweeks_Core.combineModConfigs.Value && kv.Key.Name != modID) continue;
+
 			var keys = kv.Value.Value;
 			foreach (var kv2 in keys)
 			{
@@ -165,7 +179,7 @@ public class ConfigUIBuilder()
 			sectionLayout?.Slot.ActiveSelf = sectionActive;
 		});
 		ui.Style.MinHeight = -1;
-		sectionLayout = ui.VerticalLayout(4, 0, Alignment.TopLeft, true, false);
+		sectionLayout = ui.VerticalLayout(LenowoTweeks_Core.configItemSpacing.Value, 0, Alignment.TopLeft, true, false);
 		foreach (var kv in SubGroups)
 		{
 			VerticalLayout? groupLayout = null;
@@ -175,7 +189,7 @@ public class ConfigUIBuilder()
 				groupLayout?.Slot.ActiveSelf = groupActive;
 			});
 			ui.Style.MinHeight = -1;
-			groupLayout = ui.VerticalLayout(4, 0, Alignment.TopLeft, true, false);
+			groupLayout = ui.VerticalLayout(LenowoTweeks_Core.configItemSpacing.Value, 0, Alignment.TopLeft, true, false);
 			foreach (var item in kv.Value)
 			{
 				if (item is ModConfigKey key)
@@ -185,6 +199,10 @@ public class ConfigUIBuilder()
 				else if (item is ModConfigButton button)
 				{
 					BuildButton(ui, button);
+				}
+				else if (item is ModConfigHeader header)
+				{
+					BuildHeader(ui, header);
 				}
 				currentConfigIndex++;
 			}
@@ -397,6 +415,172 @@ public class ConfigUIBuilder()
 		modConfiguration.Save(true);
 	}
 
+	public void BuildFlagsField<T>(UIBuilder ui, ModConfigFlags<T> key) where T: unmanaged, Enum
+	{
+		ModConfiguration? keyConfig = keyMappings.FirstOrDefault(k => k.Value.Contains(key), new()).Key;
+		if (keyConfig == null) return;
+
+		string configSlotName = $"{LenowoTweeks_Core.harmonyID}.{key.ConfigKeyName}";
+		string configDescription = key.ConfigDescription;
+
+		RadiantUI_Constants.SetupEditorStyle(ui);
+
+		ui.Style.MinHeight = ITEM_HEIGHT;
+
+		Slot root = ui.Empty(configSlotName);
+
+		ui.NestInto(root);
+
+		var dynvar = root.AttachComponent<DynamicValueVariable<T>>();
+		dynvar.VariableName.Value = $"Config/{configSlotName}";
+
+		SyncField<T> syncField = dynvar.Value;
+		FieldInfo? fieldInfo = dynvar.GetSyncMemberFieldInfo(4);
+
+		var initialValue = key.Value;
+
+		syncField.Value = initialValue;
+		syncField.OnValueChange += (syncF) => HandleConfigFieldChange(syncF, keyConfig, key);
+
+		// Validate the value changes
+		// LocalFilter changes the value passed to InternalSetValue
+		syncField.LocalFilter = (value, field) => ValidateConfigField(value, key);
+
+
+		RadiantUI_Constants.SetupDefaultStyle(ui);
+		ui.Style.TextAutoSizeMax = 24f;
+
+		// Build ui
+
+		ui.Image(new ColorHSL((currentConfigIndex + 1) / 10f % 1, 0.8f, 0.1f, 0.5f));
+		ui.Text(key.ConfigName);
+		
+		ui.NestOut();
+
+		ui.NestInto(ui.Empty("Description"));
+		ui.Style.TextAlignment = Alignment.MiddleLeft;
+		ui.Style.TextAutoSizeMax = 16;
+		ui.Text(key.ConfigDescription);
+		
+		ui.Style.TextAutoSizeMax = 24f;
+
+		ui.NestOut();
+
+		ui.Style.MinHeight = -1f;
+		var vert = ui.VerticalLayout();
+		vert.Slot.Name = "Values";
+		vert.Spacing.Value = 16;
+		vert.PaddingLeft.Value = 16;
+		
+		ui.Style.MinWidth = 128;
+		ui.Style.MinHeight = 48;
+
+		var allEnumValues = Enum.GetValues<T>();
+		var asInt = allEnumValues.Select(v => Helpers.EnumToInt(v));
+		var asBin = asInt.Select(v => v.ToString("b32").Replace("0", "")).ToList();
+		var enumFlags = allEnumValues.Where((v, i) => asBin[i].Length == 1).ToList();
+		enumFlags = [.. enumFlags.Where((v, i) => enumFlags.IndexOf(v) == i)]; // only care for first of each element, this is certainly a way to do so (not great but whatever)
+		var enumGroups = allEnumValues.Where((v, i) => asBin[i].Length > 1).ToList();
+
+		colorX activeColor = RadiantUI_Constants.Dark.GREEN;
+		colorX inactiveColor = RadiantUI_Constants.Dark.RED;
+
+		List<Tuple<Button, T>> AllButtons = [];
+
+		ui.Text("Presets:");
+
+		// show any presets in a horizontal layout, including empty (0)
+		var horizontal = ui.HorizontalLayout();
+		horizontal.ChildAlignment = Alignment.TopLeft;
+		horizontal.ForceExpandWidth.Value = false;
+		horizontal.Spacing.Value = 16;
+		horizontal.PaddingLeft.Value = 16;
+
+		var defaultAttr = typeof(T).GetCustomAttribute<DefaultEnumAttribute<T>>();
+		if (defaultAttr != null)
+		{
+			var thisFlag = defaultAttr.DefaultValue;;
+			var thisFlagInt = Helpers.EnumToInt(thisFlag);
+
+			string name = "Default";
+
+			var button = ui.Button(name);
+			AllButtons.Add(new(button, thisFlag));
+			button.LocalPressed += (b, _) =>
+			{
+				syncField.Value = thisFlag;
+				UpdateButtons();
+			};
+			button.RequireLockInToPress.Value = true;
+		}
+
+		enumGroups.Insert(0, (T)(object)0);
+		foreach (var val in enumGroups)
+		{
+			var thisFlag = val;
+			var thisFlagInt = Helpers.EnumToInt(thisFlag);
+
+			string name = "None";
+			if (thisFlagInt != 0 || asInt.Any(v => v == 0)) name = Enum.GetName(typeof(T), thisFlag);
+
+			var button = ui.Button(name);
+			AllButtons.Add(new(button, thisFlag));
+			button.LocalPressed += (b, _) =>
+			{
+				syncField.Value = thisFlag;
+				UpdateButtons();
+			};
+			button.RequireLockInToPress.Value = true;
+		}
+		ui.NestOut();
+		
+		ui.Text("Values:");
+
+		// lay out all the flags in a grid
+		var grid = ui.GridLayout(new float2(128, 48), new float2(16, 16), Alignment.TopLeft);
+		grid.PaddingLeft.Value = 16;
+
+		foreach (var val in enumFlags)
+		{
+			var thisFlag = val;
+			var thisFlagInt = Helpers.EnumToInt(thisFlag);
+
+			var button = ui.Button(Enum.GetName(typeof(T), thisFlag));
+			AllButtons.Add(new(button, thisFlag));
+			button.LocalPressed += (b, _) =>
+			{
+				syncField.Value = Helpers.ToggleFlag(syncField.Value, thisFlag);
+				UpdateButtons();
+			};
+			button.RequireLockInToPress.Value = true;
+		}
+
+		void UpdateButtons()
+		{
+			var curVal = syncField.Value;
+			var zeroValue = Helpers.IntToEnum<T>(0);
+			foreach (var kv in AllButtons)
+			{
+				if (kv.Item2.Equals(zeroValue))
+				{
+					kv.Item1.SetColors(curVal.Equals(zeroValue) ? activeColor : inactiveColor);
+				}
+				else
+				{	
+					kv.Item1.SetColors(curVal.HasFlag(kv.Item2) ? activeColor : inactiveColor);
+				}
+			}
+		}
+
+		UpdateButtons();
+
+		ui.NestOut();
+
+
+		ui.Style.MinHeight = -1f;
+		ui.NestOut();
+	}
+
 	public void BuildButton(UIBuilder ui, ModConfigButton button)
 	{
 		ui.PushStyle();
@@ -407,6 +591,19 @@ public class ConfigUIBuilder()
 			button.OnClicked();
 			RefreshConfig(element.Slot);
 		};
+		ui.PopStyle();
+	}
+
+	public void BuildHeader(UIBuilder ui, ModConfigHeader header)
+	{
+		ui.PushStyle();
+		ui.Style.MinHeight = 16;
+		ui.Empty();
+		ui.Style.MinHeight = 32;
+		ui.Style.TextAutoSizeMax = 32;
+		ui.Text(header.Text);
+		ui.Style.MinHeight = 16;
+		ui.Empty();
 		ui.PopStyle();
 	}
 

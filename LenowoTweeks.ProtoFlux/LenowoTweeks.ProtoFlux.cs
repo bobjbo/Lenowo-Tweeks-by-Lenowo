@@ -23,7 +23,7 @@ namespace LenowoTweeks.ProtoFlux;
 public class LenowoTweeks_ProtoFlux : LenowoTweak
 {
 	private static Assembly ModAssembly => typeof(LenowoTweeks_ProtoFlux).Assembly;
-	internal const string VERSION_CONSTANT = "2.1.1";
+	internal const string VERSION_CONSTANT = "2.1.2";
 	const string ModName = "Lenowo Tweeks (ProtoFlux)";
 
 	public override string ModuleName => "ProtoFlux";
@@ -122,7 +122,7 @@ public class LenowoTweeks_ProtoFlux : LenowoTweak
 
 	public static void ModSettings_BuildModUi(UIBuilder ui)
 	{
-		LenowoTweeks_Core.ModSettings_BuildModUi(ui);
+		LenowoTweeks_Core.GenerateUIForMod(ui, ModName);
 	}
 
 	public override void DefineConfiguration(ModConfigurationDefinitionBuilder builder)

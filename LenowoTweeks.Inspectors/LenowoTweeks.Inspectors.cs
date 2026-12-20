@@ -25,7 +25,7 @@ namespace LenowoTweeks.Inspectors;
 public class LenowoTweeks_Inspectors : LenowoTweak
 {
 	private static Assembly ModAssembly => typeof(LenowoTweeks_Inspectors).Assembly;
-	internal const string VERSION_CONSTANT = "2.1.1";
+	internal const string VERSION_CONSTANT = "2.1.2";
 	const string ModName = "Lenowo Tweeks (Inspectors)";
 
 	public override string ModuleName => "Inspectors";
@@ -72,7 +72,7 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 	public static ModConfigKey<string> dynvarComponentHeaderName = new("Dynvar Component Header Name", "Replaces ['Variable','Field','Reference'] with the provided text on dynamic variables in the component header (Formatted as 'Variable;Field;Reference')", "");
 
 	public static ModConfigKey<bool> sortComponentsByUpdateOrder = new("Sort Components By Update Order", "If components should be sorted by their update order first, rather than by refid", false);
-	public static ModConfigKey<CommentHeaderMode> commentHeaderMode = new("Comment Header Mode", "How comments should appear in inspectors", CommentHeaderMode.Default);
+	public static ModConfigFlags<CommentHeaderMode> commentHeaderMode = new("Comment Header Mode", "How comments should appear in inspectors", CommentHeaderMode.Default);
 
 	public static ModConfigKey<bool> listCollapsing = new("List Collapsing", "If lists should be able to collapse", true);
 	public static ModConfigKey<bool> bagCollapsing = new("Bag Collapsing", "If bags should be able to collapse", true);
@@ -92,6 +92,10 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 
 	public static ModConfigKey<colorX> defaultUIXPanelColor = new("Default UIX Panel Color", "This controls the color that is used when creating a blank UIX panel", colorX.DarkGray);
 
+	public static ModConfigHeader componentCollapseHeader = new("Collapsing:");
+	public static ModConfigHeader componentHeaderHeader = new("Headers:");
+	public static ModConfigHeader componentPropertiesHeader = new("Properties:");
+
 	public static ModConfiguration? Config;
 
 	public static readonly Dictionary<string, Dictionary<string, List<IModConfigItem>>> SortedConfigKeys = new()
@@ -100,7 +104,11 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 			"Inspectors", new()
 			{
 				{ "Base", [ modifiedInspectorUIX, fieldNameMode, /*copyComponentsToButtons,*/ nohelp, expandedStringInputs, dontExpandStringsInLists, slotInspectorResetAll, extraMemberActions, moreMemberActions, defaultUIXPanelColor, variableSpaceForWorkers ] },
-				{ "Components", [ collapseComponents, collapsedComponentColor, expandedComponentColor, collapseMinComponents, collapseMinFields, componentHeaderBaseFields, componentHeaderBaseFieldsRemoveOriginal, modifiedComponentHeaders, driveComponentHeaders, dynvarComponentHeaderName, sortComponentsByUpdateOrder, commentHeaderMode ]},
+				{ "Components", [
+					componentCollapseHeader, collapseComponents, collapsedComponentColor, expandedComponentColor, collapseMinComponents, collapseMinFields,
+					componentHeaderHeader, componentHeaderBaseFields, componentHeaderBaseFieldsRemoveOriginal, modifiedComponentHeaders, driveComponentHeaders, dynvarComponentHeaderName,
+					componentPropertiesHeader, sortComponentsByUpdateOrder, commentHeaderMode
+				]},
 				{ "Lists", [ listCollapsing, maxListElementsForAutoCollapse, bagCollapsing, maxBagElementsForAutoCollapse ]},
 				{ "Blendshapes", [ displayIndexWithBlendshape, allowSearchingBlendshapes ] },
 				{ "Actions", [ enableAddChildrenBuilder, childrenBuilderOnlyUIX ] }
@@ -114,7 +122,7 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 
 	public static void ModSettings_BuildModUi(UIBuilder ui)
 	{
-		LenowoTweeks_Core.ModSettings_BuildModUi(ui);
+		LenowoTweeks_Core.GenerateUIForMod(ui, ModName);
 	}
 
 	public override void DefineConfiguration(ModConfigurationDefinitionBuilder builder)
