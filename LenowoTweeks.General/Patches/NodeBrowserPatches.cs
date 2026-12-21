@@ -24,7 +24,7 @@ public class NodeBrowserPatches
 			if (LenowoTweeks_General.partyMode.Value) return true;
 			return false;
 		}
-		if (LenowoTweeks_General.shareTheParty.Value && CanBeAParty(s)) return true;
+		if (LenowoTweeks_General.partyMode.Value && LenowoTweeks_General.shareTheParty.Value && CanBeAParty(s)) return true;
 		return false;
 	}
 
