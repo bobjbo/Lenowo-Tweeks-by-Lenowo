@@ -684,7 +684,7 @@ public class ConfigUIBuilder()
 			keyConfig.Save(true);
 		};
 
-		var discardButton = ui.Button("Discard Changes");
+		var discardButton = ui.Button("Discard Changes / Refresh Values");
 		discardButton.LocalPressed += (_, _) =>
 		{
 			syncList.Clear();
