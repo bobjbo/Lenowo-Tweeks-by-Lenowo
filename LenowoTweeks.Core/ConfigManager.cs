@@ -89,6 +89,15 @@ public class ModConfigFlags<T>(string name, string description, T defaultValue, 
 	}
 }
 
+public class ModConfigList<T>(string name, string description, List<T> defaultValue, string overrideKey = "") : ModConfigKey<List<T>>(name, description, defaultValue, overrideKey)
+{
+	public override void BuildField(ConfigUIBuilder builder, UIBuilder ui)
+	{
+		builder.BuildListField<T>(ui, this);
+	}
+
+}
+
 #endregion
 
 #region Config UI Builder
@@ -578,6 +587,119 @@ public class ConfigUIBuilder()
 
 
 		ui.Style.MinHeight = -1f;
+		ui.NestOut();
+	}
+
+	public void BuildListField<T>(UIBuilder ui, ModConfigList<T> key)
+	{
+		ModConfiguration? keyConfig = keyMappings.FirstOrDefault(k => k.Value.Contains(key), new()).Key;
+		if (keyConfig == null) return;
+
+		bool isType = typeof(T) == typeof(Type);
+		if (!(isType || ValueList<T>.IsValidGenericType))
+		{
+			// no reference types allowed here
+			return;
+		}
+
+		string configSlotName = $"{LenowoTweeks_Core.harmonyID}.{key.ConfigKeyName}";
+		string configDescription = key.ConfigDescription;
+
+		RadiantUI_Constants.SetupEditorStyle(ui);
+
+		ui.Style.MinHeight = ITEM_HEIGHT;
+
+		Slot root = ui.Empty(configSlotName);
+
+		ui.NestInto(root);
+
+		IDataModelExposedList<T> syncList;
+
+		FieldInfo? fieldInfo = null;
+
+
+		if (isType)
+		{
+			var dynvar = root.AttachComponent<DynamicReferenceVariable<TypeList>>();
+			dynvar.VariableName.Value = $"Config/{configSlotName}";
+
+			var typeField = root.AttachComponent<TypeList>();
+			dynvar.Reference.TrySet(typeField.Types);
+
+			syncList = typeField.Types as IDataModelExposedList<T>;
+			fieldInfo ??= typeField.GetSyncMemberFieldInfo(3);
+		}
+		else
+		{
+			var dynvar = root.AttachComponent<DynamicReferenceVariable<ValueList<T>>>();
+			dynvar.VariableName.Value = $"Config/{configSlotName}";
+
+			var list = root.AttachComponent<ValueList<T>>();
+			dynvar.Reference.TrySet(list.Values);
+
+			syncList = list.Values;
+			fieldInfo ??= dynvar.GetSyncMemberFieldInfo(4);
+		}
+
+		var initialValue = key.Value;
+
+		foreach (var val in initialValue)
+		{
+			syncList.Add(val);
+		}
+
+		RadiantUI_Constants.SetupDefaultStyle(ui);
+		ui.Style.TextAutoSizeMax = 24f;
+
+		// Build ui
+
+		ui.Image(new ColorHSL((currentConfigIndex + 1) / 10f % 1, 0.8f, 0.1f, 0.5f));
+		ui.Text(key.ConfigName);
+		
+		ui.NestOut();
+
+		ui.NestInto(ui.Empty("Description"));
+		ui.Style.TextAlignment = Alignment.MiddleLeft;
+		ui.Style.TextAutoSizeMax = 16;
+		ui.Text(key.ConfigDescription);
+		
+		ui.Style.TextAutoSizeMax = 24f;
+
+		ui.NestOut();
+
+		ui.Style.MinHeight = -1;
+		ui.Style.PreferredHeight = -1;
+		var vert = ui.VerticalLayout(4f, 16f);
+		vert.PaddingTop.Value = 0;
+
+		var hl = ui.HorizontalLayout(16, 8);
+		ui.Style.MinHeight = 32;
+
+		// i dont have a reasonable way to detect when its changed, but having an apply button may be better anyways
+		var applyButton = ui.Button("Apply Changes");
+		applyButton.LocalPressed += (_, _) =>
+		{
+			key.Value = [.. syncList];
+
+			keyConfig.Save(true);
+		};
+
+		var discardButton = ui.Button("Discard Changes");
+		discardButton.LocalPressed += (_, _) =>
+		{
+			syncList.Clear();
+			foreach (var val in key.Value)
+			{
+				syncList.Add(val);
+			}
+		};
+
+		ui.NestOut();
+
+		ui.Style.MinHeight = -1f;
+
+		SyncMemberEditorBuilder.Build(syncList as ISyncMember, null, fieldInfo, ui, 0f);
+
 		ui.NestOut();
 	}
 

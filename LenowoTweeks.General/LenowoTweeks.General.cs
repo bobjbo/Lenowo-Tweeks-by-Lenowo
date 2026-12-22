@@ -14,10 +14,6 @@ using Elements.Core;
 using FrooxEngine;
 
 
-
-
-
-
 #if !RELEASE
 using ResoniteHotReloadLib;
 #endif
@@ -68,14 +64,13 @@ public class LenowoTweeks_General : LenowoTweak
 
 	public static ModConfigKey<bool> addDefaultTypes = new("Add Default Types", "When picking a generic type with this enabled, some types will be added by default at the top.", false);
 
-	public static ModConfigurationKey<List<Type>> defaultTypes = new("Default Types", "Default Types When Used With Add Default Types", () => [
+	public static ModConfigList<Type> defaultTypes = new("Default Types", "Default Types When Used With Add Default Types", [
 		typeof(float), typeof(float3), typeof(floatQ),
 		typeof(Slot), typeof(User),
 		typeof(IAssetProvider<Material>), typeof(IAssetProvider<ITexture2D>), typeof(IAssetProvider<AudioClip>), typeof(StaticAudioClip), typeof(IWorldAudioDataSource),
 		typeof(string), typeof(IWorldElement), typeof(RefID),
 		typeof(IField<float3>), typeof(IField<float>), typeof(IField<floatQ>),
 	]);
-	
 
 
 	public static ModConfigKey<colorX> categoryColor = new("Catagory Color", "The color of catagories in the node browser", RadiantUI_Constants.Sub.YELLOW);
@@ -93,6 +88,7 @@ public class LenowoTweeks_General : LenowoTweak
 	public static ModConfigButton rgbPreset = new("Preset: RGB", () => SetBrowserColors(new(0.2f, 0f, 0f), new(0f, 0.2f, 0f), new(0f, 0f, 0.2f), new(0.1f), new(0f)));
 	public static ModConfigButton rosaPreset = new("Preset: Rosa", () => SetBrowserColors(RadiantUI_Constants.Sub.PURPLE, RadiantUI_Constants.Sub.GREEN, RadiantUI_Constants.Dark.PURPLE, RadiantUI_Constants.Dark.CYAN, RadiantUI_Constants.Dark.PURPLE));
 
+	
 
 
 	public static void SetBrowserColors(colorX category, colorX generic, colorX grouping, colorX normal, colorX? bg = null)
@@ -117,7 +113,7 @@ public class LenowoTweeks_General : LenowoTweak
 				{ "Component Selector",
 				[
 					partyMode, shareTheParty, canBeAParty,
-					showCategoryCounts, changeBGColor, attacherMessages, fish, addSpacesInNames, addDefaultTypes,
+					showCategoryCounts, changeBGColor, attacherMessages, fish, addSpacesInNames, addDefaultTypes, defaultTypes,
 					categoryColor, groupingColor, genericFolderColor, normalColor, backgroundColorOverride,
 					defaultPreset, midPreset, darkPreset, brightPreset, rgbPreset, rosaPreset
 				] },
@@ -150,7 +146,6 @@ public class LenowoTweeks_General : LenowoTweak
 				}
 			}
 		}
-		builder.Key(defaultTypes);
 	}
 
 	public override void Init()
