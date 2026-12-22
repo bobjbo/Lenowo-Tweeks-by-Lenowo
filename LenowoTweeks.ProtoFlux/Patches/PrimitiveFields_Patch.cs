@@ -47,7 +47,7 @@ public class PrimitiveFields_Patch
 			var csf2 = textEditorSlot.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>();
 			csf2.VerticalFit.Value = SizeFit.PreferredSize;
 			csf2.HorizontalFit.Value = SizeFit.PreferredSize;
-			
+
 			var csf3 = textEditorSlot.Parent.Parent.Parent.GetComponentOrAttach<ContentSizeFitter>();
 			csf3.VerticalFit.Value = SizeFit.MinSize;
 			csf3.HorizontalFit.Value = SizeFit.MinSize;

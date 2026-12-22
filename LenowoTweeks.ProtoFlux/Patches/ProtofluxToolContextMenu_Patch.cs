@@ -214,7 +214,7 @@ public class ProtofluxToolContextMenu_Patch
 		var refProxySource = item.Slot.GetComponent<ReferenceProxySource>();
 		var refCopy = item.Slot.AttachComponent<ReferenceCopy<T>>();
 		refCopy.Source.Target = (SyncRef<T>)field;
-		var refCast = item.Slot.AttachComponent<ReferenceCast<T,IWorldElement>>();
+		var refCast = item.Slot.AttachComponent<ReferenceCast<T, IWorldElement>>();
 		refCopy.Target.Target = refCast.Source;
 		refCast.Target.Target = refProxySource.Reference;
 	}

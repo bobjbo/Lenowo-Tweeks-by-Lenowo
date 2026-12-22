@@ -150,7 +150,7 @@ public class NodeBrowserPatches
 					}
 					fav.GetComponent<ButtonAudioClipPlayer>()?.Enabled = false;
 				}
-				
+
 				if (thisContent.Equals("fish", StringComparison.InvariantCultureIgnoreCase))
 				{
 					// slot persistent is used to not try and call this every frame
@@ -179,8 +179,7 @@ public class NodeBrowserPatches
 					if (favButton.Enabled && types[i] == null) favButton.Enabled = false;
 				}
 			}
-		}
-		catch { }
+		} catch { }
 	}
 
 	public static colorX GetContrastingColor(colorX input)
@@ -217,7 +216,7 @@ public class NodeBrowserPatches
 	{
 		button.Label.ParseRichText.Value = ShouldBeAParty(instance);
 		if (LenowoTweeks_General.showCategoryCounts.Value)
-		{	
+		{
 			button.Label.Content.Value = catagory.Name + " (" + catagory.ElementCount + ") >";
 		}
 
@@ -396,7 +395,7 @@ public class NodeBrowserPatches
 				}
 				var speed = RandomX.Range(.5f, 2f);
 				textElement.Slot.PlayOneShot(fishClip, distanceSpace: AudioDistanceSpace.Global, speed: speed, volume: 0.75f);
-				
+
 			}
 
 			// todo:
@@ -409,7 +408,7 @@ public class NodeBrowserPatches
 		if (LenowoTweeks_General.addDefaultTypes.Value)
 		{
 			{
-				
+
 				var genericArgumentEditors = Traverse.Create(instance).Field<SyncRefList<TextField>>("_customGenericArguments").Value;
 
 				foreach (var texteditor in genericArgumentEditors)
@@ -466,7 +465,7 @@ public class NodeBrowserPatches
 					ui.NestOut();
 				}
 			}
-			
+
 
 			foreach (var type in LenowoTweeks_General.defaultTypes.Value)
 			{
@@ -477,7 +476,7 @@ public class NodeBrowserPatches
 					AddTypeCustom(instance, ui, gt);
 				} catch
 				{
-					
+
 				}
 			}
 		}
@@ -511,7 +510,7 @@ public class NodeBrowserPatches
 					content.Value = content.Value.Insert(i, " ");
 					break;
 				}
-				
+
 				if (char.IsUpper(cur) && !char.IsDigit(cur))
 				{
 					bool temp = lastUpper;
@@ -670,7 +669,7 @@ public class NodeBrowserPatches
 						vl.ForceExpandHeight.Value = false;
 						vl.Spacing.Value = 8;
 						buttonHolder.Parent = buttonHolderHolder;
-						
+
 						buttonHolder.OrderOffset = buttonHolderHolder.ChildrenCount - 1;
 
 						if (LenowoTweeks_General.defaultTypes.Value.Contains(genericArg))
@@ -702,10 +701,9 @@ public class NodeBrowserPatches
 						};
 					}
 				}
-			}
-			catch
+			} catch
 			{
-				
+
 			}
 
 

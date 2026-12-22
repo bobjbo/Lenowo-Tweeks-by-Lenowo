@@ -261,7 +261,7 @@ public class ProtoFluxVisual_Patches
 						var fluxNode = __instance.Slot.Parent.FindParent(s => s.Name == "<NODE_UI>")?.Parent?.GetComponent<ProtoFluxNode>();
 						if (fluxNode != null)
 						{
-							AddNodeToField(__instance.ConnectPoint.Target.Parent, fluxNode);	
+							AddNodeToField(__instance.ConnectPoint.Target.Parent, fluxNode);
 						}
 					}
 				}

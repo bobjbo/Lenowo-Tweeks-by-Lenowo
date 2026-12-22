@@ -470,7 +470,7 @@ public class MemberActionsPatches
 			field.World.BeginUndoBatch("Create Reference Multi Driver");
 
 			var rmd = field.FindNearestParent<Slot>().AttachComponent<ReferenceMultiDriver<T>>();
-			
+
 			if (convert)
 			{
 				var asLink = (LinkBase<SyncRef<T>>)field.DirectLink;

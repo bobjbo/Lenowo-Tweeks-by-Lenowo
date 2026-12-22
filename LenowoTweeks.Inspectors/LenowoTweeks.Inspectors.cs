@@ -161,8 +161,7 @@ public class LenowoTweeks_Inspectors : LenowoTweak
 		try
 		{
 			harmony.PatchCategory("AsyncPatches");
-		}
-		catch { }
+		} catch { }
 	}
 
 #if !RELEASE

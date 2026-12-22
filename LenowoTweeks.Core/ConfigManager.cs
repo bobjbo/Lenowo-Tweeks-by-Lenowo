@@ -81,7 +81,7 @@ public class ModConfigHeader(string text) : IModConfigItem
 	public string Text = text;
 }
 
-public class ModConfigFlags<T>(string name, string description, T defaultValue, string overrideKey = "") : ModConfigKey<T>(name, description, defaultValue, overrideKey) where T: unmanaged, Enum
+public class ModConfigFlags<T>(string name, string description, T defaultValue, string overrideKey = "") : ModConfigKey<T>(name, description, defaultValue, overrideKey) where T : unmanaged, Enum
 {
 	public override void BuildField(ConfigUIBuilder builder, UIBuilder ui)
 	{
@@ -424,7 +424,7 @@ public class ConfigUIBuilder()
 		modConfiguration.Save(true);
 	}
 
-	public void BuildFlagsField<T>(UIBuilder ui, ModConfigFlags<T> key) where T: unmanaged, Enum
+	public void BuildFlagsField<T>(UIBuilder ui, ModConfigFlags<T> key) where T : unmanaged, Enum
 	{
 		ModConfiguration? keyConfig = keyMappings.FirstOrDefault(k => k.Value.Contains(key), new()).Key;
 		if (keyConfig == null) return;
@@ -463,14 +463,14 @@ public class ConfigUIBuilder()
 
 		ui.Image(new ColorHSL((currentConfigIndex + 1) / 10f % 1, 0.8f, 0.1f, 0.5f));
 		ui.Text(key.ConfigName);
-		
+
 		ui.NestOut();
 
 		ui.NestInto(ui.Empty("Description"));
 		ui.Style.TextAlignment = Alignment.MiddleLeft;
 		ui.Style.TextAutoSizeMax = 16;
 		ui.Text(key.ConfigDescription);
-		
+
 		ui.Style.TextAutoSizeMax = 24f;
 
 		ui.NestOut();
@@ -480,7 +480,7 @@ public class ConfigUIBuilder()
 		vert.Slot.Name = "Values";
 		vert.Spacing.Value = 16;
 		vert.PaddingLeft.Value = 16;
-		
+
 		ui.Style.MinWidth = 128;
 		ui.Style.MinHeight = 48;
 
@@ -508,7 +508,7 @@ public class ConfigUIBuilder()
 		var defaultAttr = typeof(T).GetCustomAttribute<DefaultEnumAttribute<T>>();
 		if (defaultAttr != null)
 		{
-			var thisFlag = defaultAttr.DefaultValue;;
+			var thisFlag = defaultAttr.DefaultValue; ;
 			var thisFlagInt = Helpers.EnumToInt(thisFlag);
 
 			string name = "Default";
@@ -542,7 +542,7 @@ public class ConfigUIBuilder()
 			button.RequireLockInToPress.Value = true;
 		}
 		ui.NestOut();
-		
+
 		ui.Text("Values:");
 
 		// lay out all the flags in a grid
@@ -575,7 +575,7 @@ public class ConfigUIBuilder()
 					kv.Item1.SetColors(curVal.Equals(zeroValue) ? activeColor : inactiveColor);
 				}
 				else
-				{	
+				{
 					kv.Item1.SetColors(curVal.HasFlag(kv.Item2) ? activeColor : inactiveColor);
 				}
 			}
@@ -655,14 +655,14 @@ public class ConfigUIBuilder()
 
 		ui.Image(new ColorHSL((currentConfigIndex + 1) / 10f % 1, 0.8f, 0.1f, 0.5f));
 		ui.Text(key.ConfigName);
-		
+
 		ui.NestOut();
 
 		ui.NestInto(ui.Empty("Description"));
 		ui.Style.TextAlignment = Alignment.MiddleLeft;
 		ui.Style.TextAutoSizeMax = 16;
 		ui.Text(key.ConfigDescription);
-		
+
 		ui.Style.TextAutoSizeMax = 24f;
 
 		ui.NestOut();

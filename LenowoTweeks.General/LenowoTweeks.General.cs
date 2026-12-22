@@ -53,7 +53,7 @@ public class LenowoTweeks_General : LenowoTweak
 	public static ModConfigKey<bool> partyMode = new("Party Mode", "Turns any component selector into a party!!!", false);
 	public static ModConfigKey<bool> shareTheParty = new("Share The Party", "No fun in a party if you are alone!", false);
 	public static ModConfigKey<bool> canBeAParty = new("Can Be A Party", "Do you allow for a party?", false);
-	
+
 	public static ModConfigKey<bool> showCategoryCounts = new("Show Category Counts", "Shows the amount of items in a category", false);
 
 	public static ModConfigKey<bool> attacherMessages = new("Node Attacher Messages", "Makes Node Attachers have little messages", false);
@@ -88,7 +88,7 @@ public class LenowoTweeks_General : LenowoTweak
 	public static ModConfigButton rgbPreset = new("Preset: RGB", () => SetBrowserColors(new(0.2f, 0f, 0f), new(0f, 0.2f, 0f), new(0f, 0f, 0.2f), new(0.1f), new(0f)));
 	public static ModConfigButton rosaPreset = new("Preset: Rosa", () => SetBrowserColors(RadiantUI_Constants.Sub.PURPLE, RadiantUI_Constants.Sub.GREEN, RadiantUI_Constants.Dark.PURPLE, RadiantUI_Constants.Dark.CYAN, RadiantUI_Constants.Dark.PURPLE));
 
-	
+
 
 
 	public static void SetBrowserColors(colorX category, colorX generic, colorX grouping, colorX normal, colorX? bg = null)
@@ -166,8 +166,7 @@ public class LenowoTweeks_General : LenowoTweak
 		try
 		{
 			harmony.PatchCategory("AsyncPatches");
-		}
-		catch { }
+		} catch { }
 	}
 
 #if !RELEASE

@@ -305,17 +305,17 @@ public static class Helpers
 
 
 	// enum helpers
-	public static int EnumToInt<T>(T val) where T: unmanaged, Enum
+	public static int EnumToInt<T>(T val) where T : unmanaged, Enum
 	{
 		return ((IConvertible)val).ToInt32(CultureInfo.InvariantCulture);
 	}
 
-	public static T IntToEnum<T>(int val) where T: unmanaged, Enum
+	public static T IntToEnum<T>(int val) where T : unmanaged, Enum
 	{
 		return (T)(object)val;
 	}
 
-	public static T SetEnumFlag<T>(T cur, T flag, bool set) where T: unmanaged, Enum
+	public static T SetEnumFlag<T>(T cur, T flag, bool set) where T : unmanaged, Enum
 	{
 		if (set)
 		{
@@ -325,7 +325,7 @@ public static class Helpers
 		return IntToEnum<T>(EnumToInt(cur) & ~EnumToInt(flag));
 	}
 
-	public static T ToggleFlag<T>(T cur, T flag) where T: unmanaged, Enum
+	public static T ToggleFlag<T>(T cur, T flag) where T : unmanaged, Enum
 	{
 		return SetEnumFlag(cur, flag, !cur.HasFlag(flag));
 	}
