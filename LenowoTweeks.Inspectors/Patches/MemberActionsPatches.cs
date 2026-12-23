@@ -4,6 +4,7 @@ using System.Reflection.Emit;
 using Elements.Core;
 
 using FrooxEngine;
+using FrooxEngine.ProtoFlux;
 using FrooxEngine.Undo;
 
 using HarmonyLib;
@@ -65,22 +66,41 @@ public class MemberActionsPatches
 	private static void GenerateMemberActions(ContextMenu menu, ISyncMember target)
 	{
 		if (!LenowoTweeks_Inspectors.extraMemberActions.Value) return;
+		if (LenowoTweeks_Inspectors.memberActionsSeperateSubmenu.Value)
+		{
+			menu.AddItem("Extra Actions", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+			{
+				menu.StartTask(async () =>
+				{
+					var menu2 = await menu.LocalUser.OpenContextMenu(target, menu.Pointer.Target);
+					GenerateActionsMenu(menu2, target);
+				});
+			};
+		}
+		else
+		{	
+			GenerateActionsMenu(menu, target);
+		}
+	}
+
+	public static void GenerateActionsMenu(ContextMenu menu, ISyncMember target)
+	{
 		try
 		{
 			var world = menu.World;
 			if (target is SyncRef<User> userField)
 			{
-				menu.AddItem("Local User", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+				menu.AddItem("Local User", (Uri?)null, typeof(User).GetTypeColor()).Button.LocalPressed += (_, _) =>
 				{
 					userField.UndoableSet(world.LocalUser);
 					menu.Close();
 				};
-				menu.AddItem("Host User", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+				menu.AddItem("Host User", (Uri?)null, typeof(User).GetTypeColor()).Button.LocalPressed += (_, _) =>
 				{
 					userField.UndoableSet(world.HostUser);
 					menu.Close();
 				};
-				menu.AddItem("Set User:", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, evData) =>
+				menu.AddItem("Set User:", (Uri?)null, typeof(User).GetTypeColor()).Button.LocalPressed += (_, evData) =>
 				{
 					world.RootSlot.StartTask(async () =>
 					{
@@ -88,7 +108,9 @@ public class MemberActionsPatches
 						foreach (var user in world.AllUsers)
 						{
 							var thisUser = user;
-							menu.AddItem(thisUser.UserName, (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							var col = typeof(User).GetTypeColor();
+							if (thisUser.IsLocalUser) col = col.MulSaturation(0.75f);
+							menu.AddItem(thisUser.UserName, (Uri?)null, col).Button.LocalPressed += (_, _) =>
 							{
 								userField.UndoableSet(thisUser);
 								menu.Close();
@@ -99,17 +121,17 @@ public class MemberActionsPatches
 			}
 			else if (target is IField<colorX> colorField)
 			{
-				menu.AddItem("White", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+				menu.AddItem("White", (Uri?)null, colorX.White).Button.LocalPressed += (_, _) =>
 				{
 					colorField.UndoableSet(colorX.White);
 					menu.Close();
 				};
-				menu.AddItem("Black", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+				menu.AddItem("Black", (Uri?)null, colorX.Black).Button.LocalPressed += (_, _) =>
 				{
 					colorField.UndoableSet(colorX.Black);
 					menu.Close();
 				};
-				menu.AddItem("Custom Cloud Color", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+				menu.AddItem("Custom Cloud Color", (Uri?)null, colorX.Cyan).Button.LocalPressed += (_, _) =>
 				{
 					menu.World.RootSlot.StartTask(async () =>
 					{
@@ -149,30 +171,30 @@ public class MemberActionsPatches
 					{
 						if (fieldRef is IAssetRef assetRef)
 						{
-							menu.AddItem("Create Boolean Asset Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Boolean Asset Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanAssetDriver)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef]);
 								menu.Close();
 							};
 						}
-						menu.AddItem("Create Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+						menu.AddItem("Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
 							typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
-						menu.AddItem("Create Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+						menu.AddItem("User Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
 							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceUserOverride)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
 
-						menu.AddItem("Create Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+						menu.AddItem("Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
 							typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
 							menu.Close();
 						};
 
-						menu.AddItem("Create Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+						menu.AddItem("Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
 							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceMultiDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, false]);
 							menu.Close();
@@ -184,7 +206,7 @@ public class MemberActionsPatches
 
 						if (coder.Property<bool>("SupportsLerp").Value) // gradient drivers
 						{
-							menu.AddItem("Create Gradient Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Gradient Driver", (Uri?)null, typeof(float).GetTypeColor()).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeGradientDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
 								menu.Close();
@@ -193,12 +215,12 @@ public class MemberActionsPatches
 
 						if (coder.Property<bool>("IsEnginePrimitive").Value)
 						{
-							menu.AddItem("Create Boolean Value Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Boolean Value Driver", (Uri?)null, typeof(bool).GetTypeColor()).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
 								menu.Close();
 							};
-							menu.AddItem("Create Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							menu.AddItem("User Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
 								menu.Close();
@@ -207,7 +229,7 @@ public class MemberActionsPatches
 							{
 								if (field.ValueType == typeof(bool))
 								{
-									menu.AddItem("Create Boolean Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+									menu.AddItem("Boolean Override Gather", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 									{
 										typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanUserOverride)).Invoke(null, [field]);
 										menu.Close();
@@ -215,7 +237,7 @@ public class MemberActionsPatches
 								}
 								else if (coder.Property<bool>("SupportsAddSub").Value && coder.Property<bool>("SupportsMinMax").Value && coder.Property<bool>("SupportsDiv").Value)
 								{
-									menu.AddItem("Create Numeric Override Gather", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+									menu.AddItem("Numeric Override Gather", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 									{
 										typeof(MemberActionsPatches).GetMethod(nameof(MakeNumericUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
 										menu.Close();
@@ -223,13 +245,13 @@ public class MemberActionsPatches
 								}
 							}
 
-							menu.AddItem("Create Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
 								menu.Close();
 							};
 
-							menu.AddItem("Create Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+							menu.AddItem("Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.YELLOW).Button.LocalPressed += (_, _) =>
 							{
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueMultiDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field, false]);
 								menu.Close();
