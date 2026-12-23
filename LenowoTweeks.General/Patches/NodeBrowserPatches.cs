@@ -15,6 +15,9 @@ namespace LenowoTweeks.General.Patches;
 [HarmonyPatch]
 public class NodeBrowserPatches
 {
+	const string CouldBeAPartyString = "ThisCouldBeAParty\0";
+	const string IsAPartyString = "ThisIsAParty\0";
+
 	public static bool ShouldBeAParty(IWorldElement instance)
 	{
 		Slot s = instance.FindNearestParent<Slot>();
@@ -28,11 +31,13 @@ public class NodeBrowserPatches
 		return false;
 	}
 
+	// todo: possibly find a way to have these tags stored internally in the component rather than as a comment on the slot?
+	// if the comment is injected, it wouldnt be great. has to be synced though, thats the problem
 	public static bool CanBeAParty(Slot slot) =>
-		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == "ThisCouldBeAParty") != null;
+		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == CouldBeAPartyString) != null;
 
 	public static bool IsAlreadyAParty(Slot slot) =>
-		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == "ThisIsAParty") != null;
+		slot.GetObjectRoot().GetComponent<Comment>(c => c.Text.Value == IsAPartyString) != null;
 
 	[HarmonyTranspiler]
 	[HarmonyPatch(typeof(ComponentSelector), "BuildUI")]
@@ -239,9 +244,9 @@ public class NodeBrowserPatches
 		{
 			if (__instance.GetAllocatingUser()?.IsLocalUser ?? false)
 			{
-				if (slot.GetComponent<Comment>(c => c.Text.Value == "ThisCouldBeAParty") == null)
+				if (slot.GetComponent<Comment>(c => c.Text.Value == CouldBeAPartyString) == null)
 				{
-					slot.AttachComponent<Comment>().Text.Value = "ThisCouldBeAParty";
+					slot.AttachComponent<Comment>().Text.Value = CouldBeAPartyString;
 				}
 			}
 		}
@@ -257,9 +262,9 @@ public class NodeBrowserPatches
 
 		if (ShouldBeAParty(__instance))
 		{
-			if (slot.GetComponent<Comment>(c => c.Text.Value == "ThisIsAParty") == null)
+			if (slot.GetComponent<Comment>(c => c.Text.Value == IsAPartyString) == null)
 			{
-				slot.AttachComponent<Comment>().Text.Value = "ThisIsAParty";
+				slot.AttachComponent<Comment>().Text.Value = IsAPartyString;
 			}
 			// its a party!!
 			var num = RandomX.Hue;
@@ -331,7 +336,7 @@ public class NodeBrowserPatches
 				"$USER is stinky.", "$RANDOMUSER is stinky.",
 				"Surely this is the type...", "500 types."
 			];
-			List<string> aloneMessages = ["Where did everyone go?", "It's quiet here.", "Surely <i>someone</i> has to be around, right??", "I see you."];
+			List<string> aloneMessages = ["Where did everyone go?", "It's quiet here.", "<i>So empty...</i>", "I see you."];
 			List<string> otherUserMessages = ["$HOST is watching.", "Where did $RANDOMUSER go?", "$RANDOMUSER is behind you!!"];
 			List<string> partyMessages = ["<size=700%><color=red>F</color>IH", "ITS A PARTY!!!!!!"];
 
