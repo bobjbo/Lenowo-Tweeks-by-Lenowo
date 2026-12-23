@@ -151,7 +151,7 @@ public class MemberActionsPatches
 						{
 							menu.AddItem("Convert To Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceMultiDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, true]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 3, true]);
 								menu.Close();
 							};
 						}
@@ -159,7 +159,7 @@ public class MemberActionsPatches
 						{
 							menu.AddItem("Convert To Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueMultiDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field, true]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 6, true]);
 								menu.Close();
 							};
 						}
@@ -173,30 +173,30 @@ public class MemberActionsPatches
 						{
 							menu.AddItem("Boolean Asset Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanAssetDriver)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeAssetComponent)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef, 0, false]);
 								menu.Close();
 							};
 						}
 						menu.AddItem("Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 1, false]);
 							menu.Close();
 						};
 						menu.AddItem("User Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceUserOverride)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 0, false]);
 							menu.Close();
 						};
 
 						menu.AddItem("Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicReferenceDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 2, false]);
 							menu.Close();
 						};
 
 						menu.AddItem("Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
-							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceMultiDriver)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, false]);
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 3, false]);
 							menu.Close();
 						};
 					}
@@ -208,7 +208,7 @@ public class MemberActionsPatches
 						{
 							menu.AddItem("Gradient Driver", (Uri?)null, typeof(float).GetTypeColor()).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeGradientDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 0, false]);
 								menu.Close();
 							};
 						}
@@ -217,12 +217,12 @@ public class MemberActionsPatches
 						{
 							menu.AddItem("Boolean Value Driver", (Uri?)null, typeof(bool).GetTypeColor()).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 4, false]);
 								menu.Close();
 							};
 							menu.AddItem("User Override", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 1, false]);
 								menu.Close();
 							};
 							if (LenowoTweeks_Inspectors.moreMemberActions.Value)
@@ -231,7 +231,7 @@ public class MemberActionsPatches
 								{
 									menu.AddItem("Boolean Override Gather", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 									{
-										typeof(MemberActionsPatches).GetMethod(nameof(MakeBooleanUserOverride)).Invoke(null, [field]);
+										typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).Invoke(null, [field, 3, false]);
 										menu.Close();
 									};
 								}
@@ -239,7 +239,7 @@ public class MemberActionsPatches
 								{
 									menu.AddItem("Numeric Override Gather", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 									{
-										typeof(MemberActionsPatches).GetMethod(nameof(MakeNumericUserOverride)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+										typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 2, false]);
 										menu.Close();
 									};
 								}
@@ -247,13 +247,13 @@ public class MemberActionsPatches
 
 							menu.AddItem("Dynamic Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeDynamicValueDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 5, false]);
 								menu.Close();
 							};
 
 							menu.AddItem("Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.YELLOW).Button.LocalPressed += (_, _) =>
 							{
-								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueMultiDriver)).MakeGenericMethod(field.ValueType).Invoke(null, [field, false]);
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 6, false]);
 								menu.Close();
 							};
 						}
@@ -266,279 +266,219 @@ public class MemberActionsPatches
 		}
 	}
 
-	public static void MakeGradientDriver<T>(IField<T> field)
+	public static List<string> ValueComponentUndoNames = [
+		"Create Gradient Driver",
+		"Create Value Override",
+		"Create Numeric Override Gather",
+		"Create Boolean Override Gather",
+		"Create Boolean Value Driver",
+		"Create Dynamic Value Driver",
+		"Create Value Multi Driver"
+	];
+
+	public static void MakeValueComponent<T>(IField<T> field, int type, bool convert) where T : unmanaged
 	{
+		if (type >= ValueComponentUndoNames.Count) return;
+
 		try
 		{
-			field.World.BeginUndoBatch("Create Gradient Driver");
+			field.World.BeginUndoBatch(ValueComponentUndoNames[type]);
+			var fieldSlot = field.FindNearestParent<Slot>();
 
-			var vgd = field.FindNearestParent<Slot>().AttachComponent<ValueGradientDriver<T>>();
-
-			vgd.CreateSpawnUndoPoint();
-			vgd.Points.Add().Value.Value = field.Value;
-			var p2 = vgd.Points.Add();
-			p2.Value.Value = field.Value;
-			p2.Position.Value = 1f;
-			vgd.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeGradientDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-
-	// not incredible to have to have multiple versions of the same function, however it allows things to be easier to modify
-	public static void MakeValueUserOverride<T>(IField<T> field)
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Value Override");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<ValueUserOverride<T>>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.PersistentOverrides.Value = true;
-			vuo.CreateOverrideOnWrite.Value = true;
-			vuo.Default.Value = field.Value;
-			vuo.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeValueUserOverride:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-	public static void MakeNumericUserOverride<T>(IField<T> field)
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Numeric Override Gather");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<NumericUserOverrideGather<T>>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.PersistentOverrides.Value = true;
-			vuo.CreateOverrideOnWrite.Value = true;
-			vuo.Default.Value = field.Value;
-			vuo.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeNumericUserOverride:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-	public static void MakeBooleanUserOverride(IField<bool> field)
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Boolean Override Gather");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<BooleanUserOverrideGather>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.PersistentOverrides.Value = true;
-			vuo.CreateOverrideOnWrite.Value = true;
-			vuo.Default.Value = field.Value;
-			vuo.Target.Target = field;
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeBooleanUserOverride:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-
-	public static void MakeReferenceUserOverride<T>(SyncRef<T> field) where T : class, IWorldElement
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Reference Override");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<ReferenceUserOverride<T>>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.PersistentOverrides.Value = true;
-			vuo.CreateOverrideOnWrite.Value = true;
-			vuo.Default.Target = field.Target;
-			vuo.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeReferenceUserOverride:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-
-	public static void MakeBooleanValueDriver<T>(IField<T> field)
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Boolean Value Driver");
-
-			var bvd = field.FindNearestParent<Slot>().AttachComponent<BooleanValueDriver<T>>();
-
-			bvd.CreateSpawnUndoPoint();
-			bvd.FalseValue.Value = field.Value;
-			bvd.TrueValue.Value = field.Value;
-			bvd.TargetField.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeBooleanValueDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-	public static void MakeBooleanReferenceDriver<T>(SyncRef<T> field) where T : class, IWorldElement
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Boolean Reference Driver");
-
-			var bvd = field.FindNearestParent<Slot>().AttachComponent<BooleanReferenceDriver<T>>();
-
-			bvd.CreateSpawnUndoPoint();
-			bvd.FalseTarget.Target = field.Target;
-			bvd.TrueTarget.Target = field.Target;
-			bvd.TargetReference.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeBooleanReferenceDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-	public static void MakeBooleanAssetDriver<T>(AssetRef<T> field) where T : class, IAsset
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Boolean Asset Driver");
-
-			var bvd = field.FindNearestParent<Slot>().AttachComponent<BooleanAssetDriver<T>>();
-
-			bvd.CreateSpawnUndoPoint();
-			bvd.FalseTarget.Target = field.Target;
-			bvd.TrueTarget.Target = field.Target;
-			bvd.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeBooleanAssetDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-
-	}
-
-	public static void MakeDynamicReferenceDriver<T>(SyncRef<T> field) where T : class, IWorldElement
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Dynamic Reference Driver");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<DynamicReferenceVariableDriver<T>>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicReferenceDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-
-	public static void MakeDynamicValueDriver<T>(IField<T> field)
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Dynamic Value Driver");
-
-			var vuo = field.FindNearestParent<Slot>().AttachComponent<DynamicValueVariableDriver<T>>();
-
-			vuo.CreateSpawnUndoPoint();
-			vuo.Target.Target = field;
-
-		} catch (Exception e)
-		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeDynamicValueDriver:\n{e}");
-		} finally
-		{
-			field.World.EndUndoBatch();
-		}
-	}
-
-	public static void MakeReferenceMultiDriver<T>(SyncRef<T> field, bool convert = false) where T : class, IWorldElement
-	{
-		try
-		{
-			field.World.BeginUndoBatch("Create Reference Multi Driver");
-
-			var rmd = field.FindNearestParent<Slot>().AttachComponent<ReferenceMultiDriver<T>>();
-
-			if (convert)
+			switch (type)
 			{
-				var asLink = (LinkBase<SyncRef<T>>)field.DirectLink;
-				asLink.UndoableSet(rmd.Reference);
+				case 0:
+					{
+						var vgd = fieldSlot.AttachComponent<ValueGradientDriver<T>>();
+
+						vgd.CreateSpawnUndoPoint();
+						vgd.Points.Add().Value.Value = field.Value;
+						var p2 = vgd.Points.Add();
+						p2.Value.Value = field.Value;
+						p2.Position.Value = 1f;
+						vgd.Target.Target = field;
+						break;
+					}
+				case 1:
+					{
+						var vuo = fieldSlot.AttachComponent<ValueUserOverride<T>>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.PersistentOverrides.Value = true;
+						vuo.CreateOverrideOnWrite.Value = true;
+						vuo.Default.Value = field.Value;
+						vuo.Target.Target = field;
+						break;
+					}
+				case 2:
+					{
+						var vuo = fieldSlot.AttachComponent<NumericUserOverrideGather<T>>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.PersistentOverrides.Value = true;
+						vuo.CreateOverrideOnWrite.Value = true;
+						vuo.Default.Value = field.Value;
+						vuo.Target.Target = field;
+						break;
+					}
+				case 3:
+					{
+						var vuo = fieldSlot.AttachComponent<BooleanUserOverrideGather>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.PersistentOverrides.Value = true;
+						vuo.CreateOverrideOnWrite.Value = true;
+						vuo.Default.Value = (bool)(object)field.Value;
+						vuo.Target.Target = (IField<bool>)(object)field;
+						break;
+					}
+				case 4:
+					{
+						var bvd = fieldSlot.AttachComponent<BooleanValueDriver<T>>();
+
+						bvd.CreateSpawnUndoPoint();
+						bvd.FalseValue.Value = field.Value;
+						bvd.TrueValue.Value = field.Value;
+						bvd.TargetField.Target = field;
+						break;
+					}
+				case 5:
+					{
+						var vuo = fieldSlot.AttachComponent<DynamicValueVariableDriver<T>>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.Target.Target = field;
+						break;
+					}
+				case 6:
+					{
+						var vmd = fieldSlot.AttachComponent<ValueMultiDriver<T>>();
+
+						if (convert)
+						{
+							var asLink = (LinkBase<IField<T>>)field.DirectLink;
+							asLink.UndoableSet(vmd.Value);
+						}
+
+						vmd.CreateSpawnUndoPoint();
+
+						var newDrive = vmd.Drives.Add();
+
+						newDrive.UndoableSet(field);
+						break;
+					}
 			}
-
-			rmd.CreateSpawnUndoPoint();
-
-			var newDrive = rmd.Drives.Add();
-
-			newDrive.UndoableSet(field);
-
 		} catch (Exception e)
 		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeReferenceMultiDriver:\n{e}");
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeValueComponent (type {type} + {convert}):\n{e}");
 		} finally
 		{
 			field.World.EndUndoBatch();
 		}
 	}
 
-	public static void MakeValueMultiDriver<T>(IField<T> field, bool convert = false)
+	public static List<string> ReferenceComponentUndoNames = [
+		"Create Reference Override",
+		"Create Boolean Reference Driver",
+		"Create Dynamic Reference Driver",
+		"Create Reference Multi Driver"
+	];
+
+	public static void MakeReferenceComponent<T>(SyncRef<T> field, int type, bool convert) where T : class, IWorldElement
 	{
+		if (type >= ReferenceComponentUndoNames.Count) return;
+		
 		try
 		{
-			field.World.BeginUndoBatch("Create Value Multi Driver");
+			field.World.BeginUndoBatch(ReferenceComponentUndoNames[type]);
+			var fieldSlot = field.FindNearestParent<Slot>();
 
-			var vmd = field.FindNearestParent<Slot>().AttachComponent<ValueMultiDriver<T>>();
-
-			if (convert)
+			switch (type)
 			{
-				var asLink = (LinkBase<IField<T>>)field.DirectLink;
-				asLink.UndoableSet(vmd.Value);
+				case 0:
+					{
+						var vuo = fieldSlot.AttachComponent<ReferenceUserOverride<T>>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.PersistentOverrides.Value = true;
+						vuo.CreateOverrideOnWrite.Value = true;
+						vuo.Default.Target = field.Target;
+						vuo.Target.Target = field;
+						break;
+					}
+				case 1:
+					{
+						var bvd = fieldSlot.AttachComponent<BooleanReferenceDriver<T>>();
+
+						bvd.CreateSpawnUndoPoint();
+						bvd.FalseTarget.Target = field.Target;
+						bvd.TrueTarget.Target = field.Target;
+						bvd.TargetReference.Target = field;
+						break;
+					}
+				case 2:
+					{
+						var vuo = fieldSlot.AttachComponent<DynamicReferenceVariableDriver<T>>();
+
+						vuo.CreateSpawnUndoPoint();
+						vuo.Target.Target = field;
+						break;
+					}
+				case 3:
+					{
+						var rmd = fieldSlot.AttachComponent<ReferenceMultiDriver<T>>();
+
+						if (convert)
+						{
+							var asLink = (LinkBase<SyncRef<T>>)field.DirectLink;
+							asLink.UndoableSet(rmd.Reference);
+						}
+
+						rmd.CreateSpawnUndoPoint();
+
+						var newDrive = rmd.Drives.Add();
+
+						newDrive.UndoableSet(field);
+						break;
+					}
 			}
-
-			vmd.CreateSpawnUndoPoint();
-
-			var newDrive = vmd.Drives.Add();
-
-			newDrive.UndoableSet(field);
-
-			//newDrive.Target = field;
-
 		} catch (Exception e)
 		{
-			UniLog.Error($"Lenowo Tweaks / Exception in MakeValueMultiDriver:\n{e}");
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeReferenceComponent (type {type} + {convert}):\n{e}");
+		} finally
+		{
+			field.World.EndUndoBatch();
+		}
+	}
+
+	public static List<string> AssetComponentUndoNames = [
+		"Create Boolean Asset Driver"
+	];
+	public static void MakeAssetComponent<T>(AssetRef<T> field, int type, bool convert) where T : class, IAsset
+	{
+		if (type >= AssetComponentUndoNames.Count) return;
+		
+		try
+		{
+			field.World.BeginUndoBatch(AssetComponentUndoNames[type]);
+			var fieldSlot = field.FindNearestParent<Slot>();
+
+			switch (type)
+			{
+				case 0:
+					{
+						var bvd = fieldSlot.AttachComponent<BooleanAssetDriver<T>>();
+
+						bvd.CreateSpawnUndoPoint();
+						bvd.FalseTarget.Target = field.Target;
+						bvd.TrueTarget.Target = field.Target;
+						bvd.Target.Target = field;
+						break;	
+					}
+			}
+		} catch (Exception e)
+		{
+			UniLog.Error($"Lenowo Tweaks / Exception in MakeAssetComponent (type {type} + {convert}):\n{e}");
 		} finally
 		{
 			field.World.EndUndoBatch();
