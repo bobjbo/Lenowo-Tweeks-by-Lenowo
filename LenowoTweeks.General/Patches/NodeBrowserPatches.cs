@@ -419,7 +419,7 @@ public class NodeBrowserPatches
 
 					ui.NestInto(panel);
 					var fav = ui.Button(new Uri("resdb:///44e8c56596b266e0099b0f6f9f014dc8929b0ea4eef16fcaa2faba8a079a4e71.png"));
-					fav.Slot.Name = "FAVIOURBNOTYBESAOG H";
+					fav.Slot.Name = "Favorite";
 					var iconSlot = fav.Icon.Slot;
 					var tex1 = iconSlot.GetComponent<StaticTexture2D>();
 					var tex2 = iconSlot.AttachComponent<StaticTexture2D>();
@@ -517,6 +517,11 @@ public class NodeBrowserPatches
 					lastUpper = true;
 					if (i == 0) continue;
 					if (i > 3 && content.Value.Substring(i - 2, 3) == "NaN") continue;
+					if (i == content.Value.Length - 1 && cur == 'D' && char.IsDigit(content.Value[i - 1])) {
+						content.Value = content.Value.Insert(i - 1, " ");
+						i++;
+						continue;
+					}
 					if (!temp)
 					{
 						content.Value = content.Value.Insert(i, " ");
@@ -642,7 +647,7 @@ public class NodeBrowserPatches
 
 						ui.NestInto(bhrt);
 						var fav = ui.Button(new Uri("resdb:///44e8c56596b266e0099b0f6f9f014dc8929b0ea4eef16fcaa2faba8a079a4e71.png"));
-						fav.Slot.Name = "FAVIOURBNOTYBESAOG H";
+						fav.Slot.Name = "Favorite";
 						var iconSlot = fav.Icon.Slot;
 						var tex1 = iconSlot.GetComponent<StaticTexture2D>();
 						var tex2 = iconSlot.AttachComponent<StaticTexture2D>();
