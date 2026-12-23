@@ -489,52 +489,56 @@ public class NodeBrowserPatches
 		AddItemPatches.OnAddNewButton(button, instance, ui, type);
 	}
 
+	public static void ApplySpacesInName(Sync<string> content)
+	{
+		content.Value = content.Value.Replace("_", " ");
+
+		bool lastUpper = false;
+		for (int i = 0; i < content.Value.Length && i < 100; i++)
+		{
+			var cur = content.Value[i];
+			if (cur == '<')
+			{
+				content.Value = content.Value.Insert(i, " ");
+				break;
+			}
+
+			if (char.IsUpper(cur) && !char.IsDigit(cur))
+			{
+				bool temp = lastUpper;
+				lastUpper = true;
+				if (i == 0) continue;
+				if (i > 3 && content.Value.Substring(i - 2, 3) == "NaN") continue;
+				if (i == content.Value.Length - 1 && cur == 'D' && char.IsDigit(content.Value[i - 1])) {
+					content.Value = content.Value.Insert(i - 1, " ");
+					i++;
+					continue;
+				}
+				if (!temp)
+				{
+					content.Value = content.Value.Insert(i, " ");
+					i++;
+				}
+				continue;
+			}
+
+			lastUpper = false;
+		}
+
+		// prevent double/triple spaces with this one simple trick!
+		content.Value = content.Value.Replace("  ", " ").Replace("  ", " ").Replace("  ", " ");
+	}
+
 	public static void ModifyButton(Button button, bool dospaces)
 	{
-		bool globalDoSpaces = LenowoTweeks_General.addSpacesInNames.Value;
+		dospaces &= LenowoTweeks_General.addSpacesInNames.Value;
 
 		var label = button.Label;
 		var tint = button.Slot.GetComponent<Image>().Tint;
 
-		if (globalDoSpaces && dospaces)
+		if (dospaces)
 		{
-			var content = label.Content;
-			content.Value = content.Value.Replace("_", " ");
-
-			bool lastUpper = false;
-			for (int i = 0; i < content.Value.Length && i < 100; i++)
-			{
-				var cur = content.Value[i];
-				if (cur == '<')
-				{
-					content.Value = content.Value.Insert(i, " ");
-					break;
-				}
-
-				if (char.IsUpper(cur) && !char.IsDigit(cur))
-				{
-					bool temp = lastUpper;
-					lastUpper = true;
-					if (i == 0) continue;
-					if (i > 3 && content.Value.Substring(i - 2, 3) == "NaN") continue;
-					if (i == content.Value.Length - 1 && cur == 'D' && char.IsDigit(content.Value[i - 1])) {
-						content.Value = content.Value.Insert(i - 1, " ");
-						i++;
-						continue;
-					}
-					if (!temp)
-					{
-						content.Value = content.Value.Insert(i, " ");
-						i++;
-					}
-					continue;
-				}
-
-				lastUpper = false;
-			}
-
-			// prevent double/triple spaces with this one simple trick!
-			content.Value = content.Value.Replace("  ", " ").Replace("  ", " ").Replace("  ", " ");
+			ApplySpacesInName(label.Content);
 		}
 
 		if (ShouldBeAParty(button.Slot.Parent.Parent))
