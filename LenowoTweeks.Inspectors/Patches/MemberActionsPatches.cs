@@ -176,6 +176,11 @@ public class MemberActionsPatches
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeAssetComponent)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef, 0, false]);
 								menu.Close();
 							};
+							menu.AddItem("Asset Multiplexer", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeAssetComponent)).MakeGenericMethod(assetRef.TargetType.GenericTypeArguments[0]).Invoke(null, [assetRef, 1, false]);
+								menu.Close();
+							};
 						}
 						menu.AddItem("Boolean Reference Driver", (Uri?)null, RadiantUI_Constants.Hero.GREEN).Button.LocalPressed += (_, _) =>
 						{
@@ -197,6 +202,12 @@ public class MemberActionsPatches
 						menu.AddItem("Multi Driver", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
 						{
 							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 3, false]);
+							menu.Close();
+						};
+
+						menu.AddItem("Multiplexer", (Uri?)null, RadiantUI_Constants.Hero.PURPLE).Button.LocalPressed += (_, _) =>
+						{
+							typeof(MemberActionsPatches).GetMethod(nameof(MakeReferenceComponent)).MakeGenericMethod(fieldRef.TargetType).Invoke(null, [fieldRef, 4, false]);
 							menu.Close();
 						};
 					}
@@ -256,6 +267,12 @@ public class MemberActionsPatches
 								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 6, false]);
 								menu.Close();
 							};
+
+							menu.AddItem("Multiplexer", (Uri?)null, RadiantUI_Constants.Hero.YELLOW).Button.LocalPressed += (_, _) =>
+							{
+								typeof(MemberActionsPatches).GetMethod(nameof(MakeValueComponent)).MakeGenericMethod(field.ValueType).Invoke(null, [field, 7, false]);
+								menu.Close();
+							};
 						}
 					}
 				}
@@ -273,7 +290,8 @@ public class MemberActionsPatches
 		"Create Boolean Override Gather",
 		"Create Boolean Value Driver",
 		"Create Dynamic Value Driver",
-		"Create Value Multi Driver"
+		"Create Value Multi Driver",
+		"Create Value Multiplexer"
 	];
 
 	public static void MakeValueComponent<T>(IField<T> field, int type, bool convert) where T : unmanaged
@@ -367,6 +385,17 @@ public class MemberActionsPatches
 						newDrive.UndoableSet(field);
 						break;
 					}
+				case 7:
+					{
+						var vmp = fieldSlot.AttachComponent<ValueMultiplexer<T>>();
+						vmp.CreateSpawnUndoPoint();
+
+						vmp.Values.Add().Value = field.Value;
+
+						vmp.Target.UndoableSet(field);
+
+						break;
+					}
 			}
 		} catch (Exception e)
 		{
@@ -381,7 +410,8 @@ public class MemberActionsPatches
 		"Create Reference Override",
 		"Create Boolean Reference Driver",
 		"Create Dynamic Reference Driver",
-		"Create Reference Multi Driver"
+		"Create Reference Multi Driver",
+		"Create Reference Multiplexer"
 	];
 
 	public static void MakeReferenceComponent<T>(SyncRef<T> field, int type, bool convert) where T : class, IWorldElement
@@ -441,6 +471,17 @@ public class MemberActionsPatches
 						newDrive.UndoableSet(field);
 						break;
 					}
+				case 4:
+					{
+						var rmp = fieldSlot.AttachComponent<ReferenceMultiplexer<T>>();
+						rmp.CreateSpawnUndoPoint();
+
+						rmp.References.Add().Target = field.Target;
+
+						rmp.Target.UndoableSet(field);
+
+						break;
+					}
 			}
 		} catch (Exception e)
 		{
@@ -452,7 +493,8 @@ public class MemberActionsPatches
 	}
 
 	public static List<string> AssetComponentUndoNames = [
-		"Create Boolean Asset Driver"
+		"Create Boolean Asset Driver",
+		"Create Asset Multiplexer"
 	];
 	public static void MakeAssetComponent<T>(AssetRef<T> field, int type, bool convert) where T : class, IAsset
 	{
@@ -474,6 +516,17 @@ public class MemberActionsPatches
 						bvd.TrueTarget.Target = field.Target;
 						bvd.Target.Target = field;
 						break;	
+					}
+				case 1:
+					{
+						var amp = fieldSlot.AttachComponent<AssetMultiplexer<T>>();
+						amp.CreateSpawnUndoPoint();
+
+						amp.Assets.Add().Target = field.Target;
+
+						amp.Target.UndoableSet(field);
+
+						break;
 					}
 			}
 		} catch (Exception e)
