@@ -368,7 +368,12 @@ public class WorkerInspector_Patch
 			try
 			{
 
-				var mlArgs = content[10..].Split("/").Select(l => l.Split("-")).ToList();
+				var mlArgs = content[10..].Split("/").Select<string, List<string>>(l => {
+					var split = l.Split("-");
+					var a = split[0];
+					var b = string.Join("-", split[1..]);
+					return [a, b];
+				}).ToList();
 				if (!int.TryParse(mlArgs[0][0], out var ooA)) return;
 				if (!int.TryParse(mlArgs[1][0], out var ooB)) return;
 				var tA = slot.World.Types.ParseNiceType(mlArgs[0][1], true);
