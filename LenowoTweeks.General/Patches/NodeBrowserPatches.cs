@@ -514,7 +514,8 @@ public class NodeBrowserPatches
 				lastUpper = true;
 				if (i == 0) continue;
 				if (i > 3 && content.Value.Substring(i - 2, 3) == "NaN") continue;
-				if (i == content.Value.Length - 1 && cur == 'D' && char.IsDigit(content.Value[i - 1])) {
+				if (i == content.Value.Length - 1 && cur == 'D' && char.IsDigit(content.Value[i - 1]))
+				{
 					content.Value = content.Value.Insert(i - 1, " ");
 					i++;
 					continue;

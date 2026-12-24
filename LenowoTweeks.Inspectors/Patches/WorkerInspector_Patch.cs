@@ -368,7 +368,8 @@ public class WorkerInspector_Patch
 			try
 			{
 
-				var mlArgs = content[10..].Split("/").Select<string, List<string>>(l => {
+				var mlArgs = content[10..].Split("/").Select<string, List<string>>(l =>
+				{
 					var split = l.Split("-");
 					var a = split[0];
 					var b = string.Join("-", split[1..]);
@@ -395,7 +396,7 @@ public class WorkerInspector_Patch
 
 					if (it == tA && c.UpdateOrder == ooA) cA = c;
 					else if (it == tB && c.UpdateOrder == ooB) cB = c;
-					
+
 					if (cA != null && cB != null) break;
 				}
 
@@ -436,15 +437,14 @@ public class WorkerInspector_Patch
 					listB = dcB.References;
 				}
 				SyncMemberEditorBuilder.Build(listB, "B", fieldInfoB, ui);
-				
+
 				ui.PopStyle();
 				ui.PopStyle();
-				
+
 				ui.NestOut();
-			}
-			finally
+			} finally
 			{
-				
+
 			}
 		}
 	}

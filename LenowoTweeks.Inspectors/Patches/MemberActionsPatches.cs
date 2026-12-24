@@ -78,7 +78,7 @@ public class MemberActionsPatches
 			};
 		}
 		else
-		{	
+		{
 			GenerateActionsMenu(menu, target);
 		}
 	}
@@ -417,7 +417,7 @@ public class MemberActionsPatches
 	public static void MakeReferenceComponent<T>(SyncRef<T> field, int type, bool convert) where T : class, IWorldElement
 	{
 		if (type >= ReferenceComponentUndoNames.Count) return;
-		
+
 		try
 		{
 			field.World.BeginUndoBatch(ReferenceComponentUndoNames[type]);
@@ -499,7 +499,7 @@ public class MemberActionsPatches
 	public static void MakeAssetComponent<T>(AssetRef<T> field, int type, bool convert) where T : class, IAsset
 	{
 		if (type >= AssetComponentUndoNames.Count) return;
-		
+
 		try
 		{
 			field.World.BeginUndoBatch(AssetComponentUndoNames[type]);
@@ -515,7 +515,7 @@ public class MemberActionsPatches
 						bvd.FalseTarget.Target = field.Target;
 						bvd.TrueTarget.Target = field.Target;
 						bvd.Target.Target = field;
-						break;	
+						break;
 					}
 				case 1:
 					{
