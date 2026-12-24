@@ -54,6 +54,7 @@ public class WorkerInspector_Patch
 			var commentMode = LenowoTweeks_Inspectors.commentHeaderMode.Value;
 			var isComment = worker is Comment;
 			var comment = isComment ? (Comment)worker : null;
+
 			if (LenowoTweeks_Inspectors.sortComponentsByUpdateOrder.Value)
 			{
 				if (worker is Component c)
@@ -226,6 +227,10 @@ public class WorkerInspector_Patch
 								else
 								{
 									WorkerInspector.BuildInspectorUI(worker, ui, memberFilter);
+									if (worker is Comment c && c.Text.Value.StartsWith("attr:"))
+									{
+										HandleCommentAttr(c, ui);
+									}
 								}
 								if (workerComp != null && LenowoTweeks_Inspectors.componentHeaderBaseFields.Value && LenowoTweeks_Inspectors.componentHeaderBaseFieldsRemoveOriginal.Value)
 								{
@@ -332,6 +337,10 @@ public class WorkerInspector_Patch
 				if (worker is Slot || ____targetWorker.Target != null || !LenowoTweeks_Inspectors.collapseComponents.Value)
 				{
 					WorkerInspector.BuildInspectorUI(worker, ui, memberFilter);
+					if (worker is Comment c && c.Text.Value.StartsWith("attr:"))
+					{
+						HandleCommentAttr(c, ui);
+					}
 				}
 			}
 
@@ -348,6 +357,91 @@ public class WorkerInspector_Patch
 		}
 
 		return false;
+	}
+
+	public static void HandleCommentAttr(Comment comment, UIBuilder ui)
+	{
+		var slot = comment.Slot;
+		var content = comment.Text.Value[5..];
+		if (content.StartsWith("multilist="))
+		{
+			try
+			{
+
+				var mlArgs = content[10..].Split("/").Select(l => l.Split("-")).ToList();
+				if (!int.TryParse(mlArgs[0][0], out var ooA)) return;
+				if (!int.TryParse(mlArgs[1][0], out var ooB)) return;
+				var tA = slot.World.Types.ParseNiceType(mlArgs[0][1], true);
+				if (tA == null) return;
+				var tB = slot.World.Types.ParseNiceType(mlArgs[1][1], true);
+				if (tB == null) return;
+
+				Component cA = null;
+				Component cB = null;
+
+				foreach (var c in slot.Components)
+				{
+					if (c.UpdateOrder != ooA && c.UpdateOrder != ooB) continue;
+					var t = c.GetType();
+					if (!t.IsGenericType) continue;
+					var gt = t.GetGenericTypeDefinition();
+					if (gt != typeof(ValueList<>) && gt != typeof(ReferenceList<>)) continue;
+					var it = t.GenericTypeArguments[0];
+
+					if (it == tA && c.UpdateOrder == ooA) cA = c;
+					else if (it == tB && c.UpdateOrder == ooB) cB = c;
+					
+					if (cA != null && cB != null) break;
+				}
+
+				if (cA == null || cB == null) return;
+				ui.PushStyle();
+				ui.Style.MinHeight = -1;
+				var hor = ui.HorizontalLayout(8f, 4f);
+				hor.VerticalAlign.Value = LayoutVerticalAlignment.Top;
+				hor.ForceExpandWidth.Value = false;
+				hor.ForceExpandHeight.Value = false;
+
+				ui.PushStyle();
+
+				ui.Style.FlexibleWidth = 0.5f;
+
+				var fieldInfoA = cA.GetSyncMemberFieldInfo(3);
+				ISyncMember listA;
+				dynamic dcA = cA;
+				if (cA.GetType().GetGenericTypeDefinition() == typeof(ValueList<>))
+				{
+					listA = dcA.Values;
+				}
+				else
+				{
+					listA = dcA.References;
+				}
+				SyncMemberEditorBuilder.Build(listA, "A", fieldInfoA, ui);
+
+				var fieldInfoB = cB.GetSyncMemberFieldInfo(3);
+				ISyncMember listB;
+				dynamic dcB = cB;
+				if (cB.GetType().GetGenericTypeDefinition() == typeof(ValueList<>))
+				{
+					listB = dcB.Values;
+				}
+				else
+				{
+					listB = dcB.References;
+				}
+				SyncMemberEditorBuilder.Build(listB, "B", fieldInfoB, ui);
+				
+				ui.PopStyle();
+				ui.PopStyle();
+				
+				ui.NestOut();
+			}
+			finally
+			{
+				
+			}
+		}
 	}
 
 	[HarmonyPostfix]
