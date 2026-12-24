@@ -294,7 +294,7 @@ public class MemberActionsPatches
 		"Create Value Multiplexer"
 	];
 
-	public static void MakeValueComponent<T>(IField<T> field, int type, bool convert) where T : unmanaged
+	public static void MakeValueComponent<T>(IField<T> field, int type, bool convert)
 	{
 		if (type >= ValueComponentUndoNames.Count) return;
 
